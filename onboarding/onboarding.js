@@ -3,7 +3,7 @@
  const root=document.getElementById("onboarding-content"),back=document.getElementById("back-button"),next=document.getElementById("continue-button"),status=document.getElementById("onboard-status"),fill=document.getElementById("progress-fill"),label=document.getElementById("step-label"),count=document.getElementById("step-count");
  const categories=["Graphic Design","Web Development","Video Editing","Writing & Editing","Digital Marketing","UI/UX Design","Animation","Photography","Virtual Assistance","Other"];
  const goals=["I have a project I need completed","I'm exploring services for a future project","I want to find reliable professionals","I'm just looking around"];
- const SESSION_KEY="trist_session_last_activity_v1",IDLE_LIMIT=10000;
+ const SESSION_KEY="trist_session_last_activity_v1",IDLE_LIMIT=600000;
  let account,user,prefs={},step=0,draft={role:"",name:"",country:"",city:"",interests:[],goal:""};
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(draft));}catch(_){}}
