@@ -6,7 +6,7 @@
  let account,user,prefs={},step=0,draft={role:"",name:"",country:"",city:"",interests:[],goal:""};
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(draft));}catch(_){}}
- async function savePrefs(){saveLocal();try{prefs=await account.updatePrefs({...prefs,trist_onboarding_draft:draft});}catch(e){console.warn("TRIST draft sync unavailable:",e);}}
+ async function savePrefs(){saveLocal();try{await account.updatePrefs({...prefs,trist_onboarding_draft:draft});prefs={...prefs,trist_onboarding_draft:draft};}catch(e){console.warn("TRIST draft sync unavailable:",e);}}
  function heading(k,t,p){return `<div class="step-kicker">${k}</div><h1 class="step-title">${t}</h1><p class="step-copy">${p}</p>`;}
  function render(){
   status.textContent="";back.hidden=step===0;label.textContent=["ACCOUNT TYPE","YOUR PROFILE","YOUR INTERESTS","YOUR PREFERENCES","REVIEW"][step];count.textContent=`STEP ${step+1} OF 5`;fill.style.width=((step+1)*20)+"%";
@@ -20,13 +20,13 @@
  back.onclick=()=>{if(step>0){step--;render();}};
  next.onclick=async()=>{
   status.textContent="";
-  if(step===0&&draft.role==="provider"){next.disabled=true;try{await account.updatePrefs({...prefs,trist_role:"provider",trist_onboarding_complete:true,trist_onboarding_draft:null});localStorage.removeItem(KEY);location.replace("../provider-coming-soon/");}catch(e){status.textContent="We couldn't save your account choice. Please try again.";next.disabled=false;}return;}
+  if(step===0&&draft.role==="provider"){next.disabled=true;try{const completedPrefs={...prefs,trist_role:"provider",trist_onboarding_complete:true,trist_onboarding_draft:null};await account.updatePrefs(completedPrefs);prefs=completedPrefs;localStorage.removeItem(KEY);location.replace("../provider-coming-soon/");}catch(e){status.textContent="We couldn't save your account choice. Please try again.";next.disabled=false;}return;}
   if(step===0){step=1;render();return;}
   if(step===1){if(!draft.name.trim()||!draft.country){status.textContent="Please add your name and country.";return;}step=2;await savePrefs();render();return;}
   if(step===2){step=3;await savePrefs();render();return;}
   if(step===3){if(!draft.goal){status.textContent="Please choose what brings you to TRIST.";return;}step=4;await savePrefs();render();return;}
   next.disabled=true;next.textContent="Saving…";
-  try{await account.updatePrefs({...prefs,trist_role:"customer",trist_onboarding_complete:true,trist_display_name:draft.name.trim(),trist_country:draft.country,trist_city:draft.city.trim(),trist_interests:draft.interests,trist_customer_goal:draft.goal,trist_onboarding_draft:null});localStorage.removeItem(KEY);location.replace("../marketplace/");}
+  try{const completedPrefs={...prefs,trist_role:"customer",trist_onboarding_complete:true,trist_display_name:draft.name.trim(),trist_country:draft.country.trim(),trist_city:draft.city.trim(),trist_interests:draft.interests,trist_customer_goal:draft.goal,trist_onboarding_draft:null};await account.updatePrefs(completedPrefs);prefs=completedPrefs;localStorage.removeItem(KEY);location.replace("../marketplace/");}
   catch(e){console.error("TRIST profile save:",e);status.textContent="We couldn't save your profile. Check your connection and try again.";next.disabled=false;next.innerHTML="Try again <span>→</span>";}
  };
  async function start(){try{if(!window.Appwrite)throw Error("SDK unavailable");const c=new window.Appwrite.Client().setEndpoint(ENDPOINT).setProject(PROJECT_ID);account=new window.Appwrite.Account(c);user=await account.get();prefs=await account.getPrefs()||{};
