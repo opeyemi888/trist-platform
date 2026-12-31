@@ -116,11 +116,12 @@ export default async ({ req, res, log, error }) => {
       const levels = evidenceRows.map(x => x.ai_risk_level || "unknown");
       let risk = "pending";
       if (levels.includes("high")) risk = "high";
-      else if (levels.includes("medium")) risk = "medium";
+      else if (levels.includes("medium") || evidenceRows.some(x => x.ai_status === "manual_review")) risk = "medium";
       else if (complete && requiredEvidence.length === requiredKeys.length &&
         requiredEvidence.every(x => x.ai_status === "screened" && x.ai_risk_level === "low")) risk = "low";
       const guardianHold = !!accountProfile?.guardian_required && accountProfile.guardian_status !== "verified";
       if (guardianHold && risk === "low") risk = "pending";
+      if (registration?.verification_status === "verified" && trust?.skill_status === "demonstrated") risk = "approved";
       const flags = [];
       if (!providerEnabled) flags.push("No provider verification is required for a customer-only account.");
       if (providerEnabled && !registration) flags.push("Provider registration is incomplete.");
@@ -253,11 +254,17 @@ export default async ({ req, res, log, error }) => {
         const trustData = { skill_status: "demonstrated", reviewed_at: new Date().toISOString() };
         if (tr.rows.length) await db.updateRow({ databaseId: DATABASE_ID, tableId: "provider_trust", rowId: tr.rows[0].$id, data: trustData });
         else await db.createRow({ databaseId: DATABASE_ID, tableId: "provider_trust", rowId: ID.unique(), data: { owner_id: ownerId, ...trustData, identity_status: "not_started", trust_badge: false, successful_projects: 0, verified_reviews: 0 }, permissions: [Permission.read(Role.user(ownerId)), Permission.update(Role.user(ownerId))] });
-      } else {
+      } else if (decision === "rejected") {
         for (const item of ev.rows || []) await db.updateRow({ databaseId: DATABASE_ID, tableId: "skill_evidence", rowId: item.$id, data: { review_status: "rejected" } });
-        await db.updateRow({ databaseId: DATABASE_ID, tableId: "provider_registrations", rowId: rr.rows[0].$id, data: { verification_status: decision === "rejected" ? "rejected" : "under_review" } });
+        await db.updateRow({ databaseId: DATABASE_ID, tableId: "provider_registrations", rowId: rr.rows[0].$id, data: { verification_status: "rejected" } });
+      } else {
+        const evidenceId = String(body.evidenceId || "");
+        const target = (ev.rows || []).find(x => x.$id === evidenceId);
+        if (!target) return response(res, { error: "Choose the exact evidence item that needs correction." }, 400);
+        await db.updateRow({ databaseId: DATABASE_ID, tableId: "skill_evidence", rowId: target.$id, data: { review_status: "rejected" } });
+        await db.updateRow({ databaseId: DATABASE_ID, tableId: "provider_registrations", rowId: rr.rows[0].$id, data: { verification_status: "under_review" } });
       }
-      await db.createRow({ databaseId: DATABASE_ID, tableId: "founder_verification_actions", rowId: ID.unique(), data: { owner_id: ownerId, action_by: userId, action_type: decision, note, evidence_ids: (ev.rows || []).map(x => x.$id) } });
+      await db.createRow({ databaseId: DATABASE_ID, tableId: "founder_verification_actions", rowId: ID.unique(), data: { owner_id: ownerId, action_by: userId, action_type: decision, note, evidence_ids: decision === "correction_requested" ? [String(body.evidenceId || "")] : (ev.rows || []).map(x => x.$id) } });
       return response(res, { ok: true, decision, ownerId });
     }
 
