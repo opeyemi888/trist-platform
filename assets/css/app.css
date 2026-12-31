@@ -245,3 +245,9 @@ textarea{width:100%;font:inherit;color:var(--ink);background:#fff;line-height:1.
 .marketplace-service-card .public-provider-avatar{width:34px;height:34px}
 .marketplace-service-card .secondary-btn{width:100%;justify-content:center;margin-top:auto}
 @media(max-width:520px){.marketplace-service-card .dashboard-service-cover{height:94px}.marketplace-service-card .dashboard-service-copy{padding:10px}.marketplace-service-description{font-size:10px}}
+
+.top-actions{display:flex;align-items:center;gap:9px}
+.topbar-icon-link{display:grid;place-items:center;width:37px;height:37px;border:1px solid #e1e8ec;border-radius:11px;background:#fff;color:#42566a;text-decoration:none}
+.topbar-icon-link:hover{border-color:#b9dacf;color:#087866}
+.topbar-mode-switch{min-height:37px;padding:0 13px;border:1px solid #d8e8e1;border-radius:11px;background:#eff8f4;color:#087866;font-size:11px;font-weight:800;cursor:pointer}
+@media(max-width:520px){.top-actions{gap:6px}.topbar-icon-link{width:34px;height:34px}.topbar-mode-switch{min-height:34px;padding:0 10px}}
