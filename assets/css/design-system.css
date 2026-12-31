@@ -1,0 +1,36 @@
+/* TRIST Design System — shared foundation */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+:root{
+  --trist-primary:#0B6B57;
+  --trist-primary-hover:#075744;
+  --trist-mint:#EAF7F2;
+  --trist-ink:#10201B;
+  --trist-body:#5F6F6A;
+  --trist-page:#F7F9F8;
+  --trist-paper:#FFFFFF;
+  --trist-line:#E2EAE6;
+  --trist-amber:#F5A623;
+  --trist-success:#16A34A;
+  --trist-danger:#DC2626;
+  --trist-radius-card:16px;
+  --trist-radius-button:12px;
+  --trist-shadow-card:0 8px 26px rgba(16,32,27,.055);
+}
+html,body{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--trist-ink)}
+body{background:var(--trist-page)}
+h1,h2,h3,h4,h5,h6{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--trist-ink);letter-spacing:-.025em}
+h1{font-size:clamp(24px,3vw,28px);font-weight:700;line-height:1.25}
+h2{font-size:18px;font-weight:700;line-height:1.35}
+h3{font-size:16px;font-weight:600;line-height:1.4}
+p,.muted{color:var(--trist-body)}
+/* Shared surfaces; button styles intentionally remain owned by existing components. */
+.provider-card,.page-panel,.chat-sidebar,.chat-main,.home-card,.verification-card,.marketplace-listing-card,.profile-editor,.evidence-panel{
+  border-color:var(--trist-line);
+  border-radius:var(--trist-radius-card);
+  box-shadow:var(--trist-shadow-card);
+}
+.category-icon,.coming-icon,.verify-icon,.trust-mark{background:var(--trist-mint);color:var(--trist-primary)}
+.drawer-link.active,.drawer-link:hover,.chat-list-item.selected,.chat-list-item:hover{background:var(--trist-mint);color:var(--trist-primary)}
+.eyebrow,.text-link,.action-row .text-link{color:var(--trist-primary)}
+.avatar,.provider-avatar,.listing-provider-avatar{color:var(--trist-primary)}
+.marketplace-trust-strip,.note-panel,.verification-note{background:var(--trist-mint);border-color:#D6EDE3}
