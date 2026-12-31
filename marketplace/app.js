@@ -4,7 +4,7 @@
  const svg=n=>`<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon(n)}</svg>`;
  const categories=[["Graphic Design","design","Branding, visuals & more"],["Web Development","code","Websites & digital products"],["Video Editing","video","Stories in motion"],["Writing & Editing","pen","Words that work"],["Digital Marketing","megaphone","Reach the right people"],["UI/UX Design","spark","Thoughtful digital experiences"]];
  const samples=[["AM","Amina M.","Brand & Graphic Designer","Brand identity · Social designs"],["DK","Daniel K.","Web Developer","Websites · E-commerce"],["TO","Tobi O.","Video Editor","Short-form · Brand films"]];
- const SESSION_KEY="trist_session_last_activity_v1",IDLE_LIMIT=10000;
+ const SESSION_KEY="trist_session_last_activity_v1",IDLE_LIMIT=600000;
  let account,user,prefs={},view=new URLSearchParams(location.search).get("view")||"home";
  const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  function nav(){return `<nav class="bottom-nav" aria-label="Main navigation">${[["home","Home","home"],["chats","Chats","chat"],["projects","Projects","brief"],["profile","Profile","user"]].map(([id,t,ic])=>`<a class="nav-item ${view===id?"active":""}" href="?view=${id}" ${view===id?'aria-current="page"':""}>${svg(ic)}<span>${t}</span></a>`).join("")}</nav>`;}
