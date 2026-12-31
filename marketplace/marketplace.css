@@ -62,3 +62,16 @@
 @media(max-width:1050px){.marketplace-listing-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.marketplace-hero{padding:35px}.marketplace-hero-art{width:31%}}
 @media(max-width:760px){.marketplace-page{padding:18px 15px 100px}.marketplace-hero{min-height:0;padding:27px 22px;border-radius:19px}.marketplace-hero-copy{width:100%}.marketplace-hero h1{font-size:clamp(29px,8vw,39px)}.marketplace-hero-copy>p{font-size:12px}.marketplace-hero-art{display:none}.marketplace-search{gap:7px;padding:6px 7px 6px 12px}.marketplace-search .primary-btn{min-height:39px;padding:0 12px;font-size:10px}.marketplace-search input{font-size:11px}.marketplace-category-section{margin:25px 0 29px}.marketplace-category-chips{gap:7px}.marketplace-category-chips button{min-height:35px;padding:0 11px;font-size:10px}.marketplace-results-heading{align-items:flex-start}.marketplace-results-heading h2{font-size:20px}.marketplace-results-note{display:none}.marketplace-listing-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.listing-art{min-height:112px;padding:10px}.listing-art>strong{font-size:19px}.listing-art-mark{right:10px;bottom:9px;font-size:19px}.listing-card-body{gap:7px;padding:10px}.listing-card-body h3{font-size:11px}.listing-description{min-height:48px;font-size:9px}.listing-provider{gap:6px}.listing-provider-avatar{width:25px;height:25px}.listing-provider b{font-size:8px}.listing-provider small{font-size:7px}.listing-card-footer strong{font-size:11px}.marketplace-trust-strip{margin-top:25px;padding:15px}}
 @media(max-width:360px){.marketplace-page{padding-right:11px;padding-left:11px}.marketplace-listing-grid{gap:8px}.listing-art{min-height:100px}.listing-card-body{padding:8px}.listing-card-body h3{font-size:10px}}
+
+/* Align real published services with the preview-card visual system */
+.marketplace-listing-card .dashboard-service-cover{height:168px;min-height:168px;flex:none;border-radius:0;background:linear-gradient(135deg,#e1eee7,#d8e3ec);color:#176b56}
+.marketplace-listing-card .dashboard-service-cover span{font:800 43px Manrope,sans-serif}
+.marketplace-listing-card .dashboard-service-copy{display:flex;flex:1;flex-direction:column;gap:9px;padding:14px}
+.marketplace-listing-card .dashboard-service-copy>b{font:750 13px/1.4 Manrope,sans-serif;color:#20352d}
+.marketplace-listing-card .marketplace-service-description{min-height:49px;color:#738078;font-size:10px;line-height:1.6}
+.marketplace-listing-card .public-provider-identity{display:flex;align-items:center;gap:9px;margin-top:auto;padding-top:7px;border-top:1px solid #eef1ee}
+.marketplace-listing-card .public-provider-identity>div{display:grid;gap:3px}
+.marketplace-listing-card .public-provider-identity>div>b{color:#40554a;font-size:9px}
+.marketplace-listing-card .marketplace-service-price{padding-top:8px;border-top:1px solid #eef1ee;color:#1b382d!important;font-size:11px!important}
+.marketplace-listing-card .secondary-btn{margin-top:0}
+@media(max-width:760px){.marketplace-listing-card .dashboard-service-cover{height:112px;min-height:112px}.marketplace-listing-card .dashboard-service-cover span{font-size:29px}.marketplace-listing-card .dashboard-service-copy{padding:10px}.marketplace-listing-card .dashboard-service-copy>b{font-size:11px}.marketplace-listing-card .marketplace-service-description{min-height:48px;font-size:9px}}
