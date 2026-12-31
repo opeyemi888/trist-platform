@@ -93,6 +93,26 @@ export default async ({ req, res, log, error }) => {
       return row;
     };
 
+    if (action === "save_account_profile") {
+      const dob = String(body.dateOfBirth || "");
+      const birth = /^\\d{4}-\\d{2}-\\d{2}$/.test(dob) ? new Date(dob + "T00:00:00Z") : null;
+      const country = String(body.country || "").trim().slice(0, 100);
+      if (!birth || Number.isNaN(birth.getTime()) || !country) return response(res, { error: "Enter a valid date of birth and country." }, 400);
+      const today = new Date();
+      let age = today.getUTCFullYear() - birth.getUTCFullYear();
+      if (today.getUTCMonth() < birth.getUTCMonth() || (today.getUTCMonth() === birth.getUTCMonth() && today.getUTCDate() < birth.getUTCDate())) age--;
+      if (age < 13) return response(res, { error: "TRIST registration is available from age 13." }, 403);
+      if (birth > today) return response(res, { error: "Date of birth cannot be in the future." }, 400);
+      const ageBand = age < 16 ? "13_15" : age < 18 ? "16_17" : "18_plus";
+      const data = { owner_id: userId, date_of_birth: dob, country, city: String(body.city || "").trim().slice(0, 100), phone: String(body.phone || "").trim().slice(0, 30) || null, age_band: ageBand, dob_acknowledged: true };
+      const existing = await db.listRows({ databaseId: DATABASE_ID, tableId: "account_profiles", queries: [Query.equal("owner_id", userId), Query.limit(1)] });
+      const permissions = [Permission.read(Role.user(userId))];
+      const accountProfile = existing.rows.length
+        ? await db.updateRow({ databaseId: DATABASE_ID, tableId: "account_profiles", rowId: existing.rows[0].$id, data })
+        : await db.createRow({ databaseId: DATABASE_ID, tableId: "account_profiles", rowId: ID.unique(), data, permissions });
+      return response(res, { accountProfile, ageBand });
+    }
+
     if (action === "create_profile") {
       const existing = await db.listRows({ databaseId: DATABASE_ID, tableId: PROFILES, queries: [Query.equal("owner_id", userId), Query.limit(1)] });
       if (existing.rows.length) return response(res, { error: "A provider profile already exists for this account." }, 409);
@@ -100,10 +120,10 @@ export default async ({ req, res, log, error }) => {
       const displayName = String(body.displayName || "").trim().slice(0, 120);
       const country = String(body.country || "").trim().slice(0, 100);
       if (!["individual", "business", "team"].includes(providerType) || !displayName || !country) return response(res, { error: "Choose a provider type and enter your public name and country." }, 400);
-      const accountPrefs = await users.getPrefs({ userId });
-      const dob = String(accountPrefs.trist_date_of_birth || "");
-      const birth = dob ? new Date(dob + "T00:00:00Z") : null;
-      if (!birth || Number.isNaN(birth.getTime())) return response(res, { error: "Complete your date of birth in TRIST onboarding before creating a provider profile." }, 403);
+      const accountRows = await db.listRows({ databaseId: DATABASE_ID, tableId: "account_profiles", queries: [Query.equal("owner_id", userId), Query.limit(1)] });
+      const accountProfile = accountRows.rows[0];
+      if (!accountProfile || !accountProfile.date_of_birth) return response(res, { error: "Complete your date of birth in TRIST onboarding before creating a provider profile." }, 403);
+      const birth = new Date(accountProfile.date_of_birth + "T00:00:00Z");
       const today = new Date();
       let age = today.getUTCFullYear() - birth.getUTCFullYear();
       if (today.getUTCMonth() < birth.getUTCMonth() || (today.getUTCMonth() === birth.getUTCMonth() && today.getUTCDate() < birth.getUTCDate())) age--;
