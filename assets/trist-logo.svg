@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 64" role="img" aria-labelledby="title desc">
+<title id="title">TRIST</title><desc id="desc">TRIST wordmark with a refined geometric trust mark.</desc>
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#21B99B"/><stop offset="1" stop-color="#087968"/></linearGradient></defs>
+<rect x="2" y="4" width="56" height="56" rx="17" fill="url(#g)"/>
+<path d="M17 20h26M30 20v25" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+<path d="m39 39 5 5 9-11" fill="none" stroke="#D8FFF4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>
+<text x="73" y="46" fill="currentColor" font-family="Manrope,Arial,sans-serif" font-size="39" font-weight="800" letter-spacing="5">TRIST</text>
+</svg>
