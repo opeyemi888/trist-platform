@@ -1,25 +1,37 @@
 (() => {
-  const PROJECT_ID = "6b35a29900214c6c13eb";
-  const ENDPOINT = "https://fra.cloud.appwrite.io/v1";
-  const title = document.getElementById("onboarding-title");
-  const message = document.getElementById("onboarding-message");
-  const signout = document.getElementById("signout-link");
-
-  async function verifySession() {
-    try {
-      if (!window.Appwrite) throw new Error("Appwrite SDK did not load.");
-      const { Client, Account } = window.Appwrite;
-      const client = new Client().setEndpoint(ENDPOINT).setProject(PROJECT_ID);
-      const account = new Account(client);
-      const user = await account.get();
-      title.textContent = "Welcome to TRIST" + (user.name ? ", " + user.name : "");
-      message.textContent = "Your Google account is connected. The next step is to choose whether you'll use TRIST to hire services, offer services, or both. We're preparing the secure onboarding flow now.";
-    } catch (error) {
-      title.textContent = "Please sign in first";
-      message.textContent = "We couldn't find an active TRIST session. Return to the sign-in page to continue.";
-      signout.hidden = false;
-    }
-  }
-
-  verifySession();
+ const PROJECT_ID="6b35a29900214c6c13eb",ENDPOINT="https://fra.cloud.appwrite.io/v1",KEY="trist_onboarding_draft_v1";
+ const root=document.getElementById("onboarding-content"),back=document.getElementById("back-button"),next=document.getElementById("continue-button"),status=document.getElementById("onboard-status"),fill=document.getElementById("progress-fill"),label=document.getElementById("step-label"),count=document.getElementById("step-count");
+ const categories=["Graphic Design","Web Development","Video Editing","Writing & Editing","Digital Marketing","UI/UX Design","Animation","Photography","Virtual Assistance","Other"];
+ const goals=["I have a project I need completed","I'm exploring services for a future project","I want to find reliable professionals","I'm just looking around"],countries=["Nigeria","Ghana","Kenya","South Africa","United States","United Kingdom","Canada","India","United Arab Emirates","Other"];
+ let account,user,prefs={},step=0,draft={role:"",name:"",country:"",city:"",interests:[],goal:""};
+ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(draft));}catch(_){}}
+ async function savePrefs(){saveLocal();try{prefs=await account.updatePrefs({...prefs,trist_onboarding_draft:draft});}catch(e){console.warn("TRIST draft sync unavailable:",e);}}
+ function heading(k,t,p){return `<div class="step-kicker">${k}</div><h1 class="step-title">${t}</h1><p class="step-copy">${p}</p>`;}
+ function render(){
+  status.textContent="";back.hidden=step===0;label.textContent=["ACCOUNT TYPE","YOUR PROFILE","YOUR INTERESTS","YOUR PREFERENCES","REVIEW"][step];count.textContent=`STEP ${step+1} OF 5`;fill.style.width=((step+1)*20)+"%";
+  if(step===0){root.innerHTML=heading("WELCOME TO TRIST","How will you use TRIST?","Choose the experience that best describes what you want to do.")+`<div class="role-grid"><button class="role-card ${draft.role==="customer"?"selected":""}" data-role="customer"><span class="role-icon">⌕</span><strong>I'm a customer</strong><p>I want to discover professionals and hire services for my projects.</p></button><button class="role-card ${draft.role==="provider"?"selected":""}" data-role="provider"><span class="role-icon">↗</span><strong>I'm a provider</strong><p>I want to offer my skills and find customers for my services.</p></button></div>`;next.disabled=!draft.role;root.querySelectorAll("[data-role]").forEach(b=>b.onclick=()=>{draft.role=b.dataset.role;render();});return;}
+  if(draft.role==="provider"){root.innerHTML=`<div class="provider-soon"><img src="../assets/trist-logo.svg" alt="TRIST"><div class="step-kicker">PROVIDER EXPERIENCE</div><h2>Something good is taking shape.</h2><p>The Provider experience is coming soon. We've saved your account choice so you can return when provider onboarding opens.</p></div>`;next.disabled=false;next.innerHTML="Continue <span>→</span>";return;}
+  if(step===1){root.innerHTML=heading("LET'S MAKE IT PERSONAL","A little about you.","Your Google name is already filled in. You can change it here.")+`<div class="field-grid"><div class="field full"><label for="display-name">Your name</label><input id="display-name" maxlength="80" autocomplete="name" value="${esc(draft.name)}" placeholder="Your full name"></div><div class="field"><label for="country">Country</label><select id="country"><option value="">Choose country</option>${countries.map(c=>`<option ${draft.country===c?"selected":""}>${c}</option>`).join("")}</select></div><div class="field"><label for="city">City <small>(optional)</small></label><input id="city" maxlength="80" value="${esc(draft.city)}" placeholder="Your city"></div></div>`;next.disabled=!(draft.name.trim()&&draft.country);const n=root.querySelector("#display-name"),c=root.querySelector("#country"),city=root.querySelector("#city");n.oninput=()=>{draft.name=n.value;next.disabled=!(draft.name.trim()&&draft.country);saveLocal();};c.onchange=()=>{draft.country=c.value;next.disabled=!(draft.name.trim()&&draft.country);saveLocal();};city.oninput=()=>{draft.city=city.value;saveLocal();};return;}
+  if(step===2){root.innerHTML=heading("PERSONALISE YOUR DISCOVERY","What services interest you?","Choose any areas you may need. You can explore every category later.")+`<div class="choice-grid">${categories.map(c=>`<button class="choice ${draft.interests.includes(c)?"selected":""}" data-interest="${esc(c)}" aria-pressed="${draft.interests.includes(c)}">${esc(c)}</button>`).join("")}</div><p class="step-copy" style="margin-top:15px">Choose any that interest you, or continue without selecting.</p>`;next.disabled=false;root.querySelectorAll("[data-interest]").forEach(b=>b.onclick=()=>{const v=b.dataset.interest;draft.interests=draft.interests.includes(v)?draft.interests.filter(x=>x!==v):[...draft.interests,v];render();});return;}
+  if(step===3){root.innerHTML=heading("ONE LAST THING","What brings you here?","This helps us make your first marketplace visit more relevant. You can change this later.")+`<div class="intent-list">${goals.map((g,i)=>`<button class="intent ${draft.goal===g?"selected":""}" data-goal="${i}">${esc(g)}</button>`).join("")}</div>`;next.disabled=!draft.goal;root.querySelectorAll("[data-goal]").forEach(b=>b.onclick=()=>{draft.goal=goals[Number(b.dataset.goal)];render();});return;}
+  root.innerHTML=heading("READY WHEN YOU ARE","Your TRIST profile is ready.","Review your details. You can update your profile and discovery preferences later.")+`<div class="review-card"><div class="review-row"><b>Account type</b><span>Customer</span></div><div class="review-row"><b>Name</b><span>${esc(draft.name)}</span></div><div class="review-row"><b>Location</b><span>${esc([draft.city,draft.country].filter(Boolean).join(", "))}</span></div><div class="review-row"><b>Interests</b><span>${esc(draft.interests.join(", ")||"Not selected")}</span></div><div class="review-row"><b>What brings you here</b><span>${esc(draft.goal||"Not selected")}</span></div></div>`;next.disabled=false;next.innerHTML="Enter TRIST <span>→</span>";
+ }
+ back.onclick=()=>{if(step>0){step--;render();}};
+ next.onclick=async()=>{
+  status.textContent="";
+  if(step===0&&draft.role==="provider"){next.disabled=true;try{await account.updatePrefs({...prefs,trist_role:"provider",trist_onboarding_complete:true,trist_onboarding_draft:null});localStorage.removeItem(KEY);location.replace("../provider-coming-soon/");}catch(e){status.textContent="We couldn't save your account choice. Please try again.";next.disabled=false;}return;}
+  if(step===0){step=1;render();return;}
+  if(step===1){if(!draft.name.trim()||!draft.country){status.textContent="Please add your name and country.";return;}step=2;await savePrefs();render();return;}
+  if(step===2){step=3;await savePrefs();render();return;}
+  if(step===3){if(!draft.goal){status.textContent="Please choose what brings you to TRIST.";return;}step=4;await savePrefs();render();return;}
+  next.disabled=true;next.textContent="Saving…";
+  try{await account.updatePrefs({...prefs,trist_role:"customer",trist_onboarding_complete:true,trist_display_name:draft.name.trim(),trist_country:draft.country,trist_city:draft.city.trim(),trist_interests:draft.interests,trist_customer_goal:draft.goal,trist_onboarding_draft:null});localStorage.removeItem(KEY);location.replace("../marketplace/");}
+  catch(e){console.error("TRIST profile save:",e);status.textContent="We couldn't save your profile. Check your connection and try again.";next.disabled=false;next.innerHTML="Try again <span>→</span>";}
+ };
+ async function start(){try{if(!window.Appwrite)throw Error("SDK unavailable");const c=new window.Appwrite.Client().setEndpoint(ENDPOINT).setProject(PROJECT_ID);account=new window.Appwrite.Account(c);user=await account.get();prefs=await account.getPrefs()||{};
+  if(prefs.trist_role==="customer"&&prefs.trist_onboarding_complete){location.replace("../marketplace/");return;}if(prefs.trist_role==="provider"&&prefs.trist_onboarding_complete){location.replace("../provider-coming-soon/");return;}
+  try{const saved=JSON.parse(localStorage.getItem(KEY)||"null");if(saved)draft={...draft,...saved};}catch(_){}if(prefs.trist_onboarding_draft&&typeof prefs.trist_onboarding_draft==="object")draft={...draft,...prefs.trist_onboarding_draft};if(!draft.name)draft.name=user.name||"";render();
+ }catch(e){root.innerHTML=heading("SECURE SIGN IN REQUIRED","Let's get you connected.","We couldn't find an active TRIST session. Sign in with Google to continue.")+`<a class="continue-button" href="../">Return to sign in →</a>`;next.hidden=true;back.hidden=true;}}
+ start();
 })();
