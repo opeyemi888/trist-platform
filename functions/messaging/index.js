@@ -66,11 +66,19 @@ export default async ({ req, res, log, error }) => {
       const displayName = String(body.displayName || "").trim().slice(0, 120);
       const country = String(body.country || "").trim().slice(0, 100);
       if (!["individual", "business", "team"].includes(providerType) || !displayName || !country) return response(res, { error: "Choose a provider type and enter your public name and country." }, 400);
+      const accountPrefs = await users.getPrefs({ userId });
+      const dob = String(accountPrefs.trist_date_of_birth || "");
+      const birth = dob ? new Date(dob + "T00:00:00Z") : null;
+      if (!birth || Number.isNaN(birth.getTime())) return response(res, { error: "Complete your date of birth in TRIST onboarding before creating a provider profile." }, 403);
+      const today = new Date();
+      let age = today.getUTCFullYear() - birth.getUTCFullYear();
+      if (today.getUTCMonth() < birth.getUTCMonth() || (today.getUTCMonth() === birth.getUTCMonth() && today.getUTCDate() < birth.getUTCDate())) age--;
+      if (age < 13) return response(res, { error: "TRIST provider registration is available from age 13." }, 403);
       const skills = Array.isArray(body.skills) ? body.skills.map(x => String(x).trim().slice(0, 80)).filter(Boolean).slice(0, 20) : [];
       const profile = await db.createRow({ databaseId: DATABASE_ID, tableId: PROFILES, rowId: ID.unique(),
         data: { owner_id: userId, display_name: displayName, provider_type: providerType, country,
           city: String(body.city || "").trim().slice(0, 100), headline: String(body.headline || "").trim().slice(0, 180),
-          bio: String(body.bio || "").trim().slice(0, 3000), skills, availability: "offline", published: true },
+          bio: String(body.bio || "").trim().slice(0, 3000), skills, avatar_file_id: String(body.avatarFileId || "").trim().slice(0, 64) || null, availability: "offline", published: true },
         permissions: [Permission.read(Role.any()), Permission.update(Role.user(userId)), Permission.delete(Role.user(userId))] });
       return response(res, { profile });
     }
