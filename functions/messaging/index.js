@@ -234,8 +234,7 @@ export default async ({ req, res, log, error }) => {
       if (!ownerId || !["approved", "rejected", "correction_requested"].includes(decision)) return response(res, { error: "Choose an account and a valid review decision." }, 400);
       if (decision !== "approved" && !note) return response(res, { error: "Add a short reason for this decision." }, 400);
       const accountUser = await users.get({ userId: ownerId });
-      let prefs = {};
-      try { prefs = await users.getPrefs({ userId: ownerId }) || {}; } catch (_) {}
+      const prefs = accountUser.prefs || {};
       const [pr, rr, tr, ar, ev] = await Promise.all([
         db.listRows({ databaseId: DATABASE_ID, tableId: "provider_profiles", queries: [Query.equal("owner_id", ownerId), Query.limit(1)] }),
         db.listRows({ databaseId: DATABASE_ID, tableId: "provider_registrations", queries: [Query.equal("owner_id", ownerId), Query.limit(1)] }),
