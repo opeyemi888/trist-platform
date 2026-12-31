@@ -107,9 +107,10 @@ export default async ({ req, res, log, error }) => {
       const guardianRequired = age < 18;
       const data = { owner_id: userId, date_of_birth: dob, country, city: String(body.city || "").trim().slice(0, 100), phone: String(body.phone || "").trim().slice(0, 30) || null, age_band: ageBand, dob_acknowledged: true, guardian_required: guardianRequired, guardian_status: guardianRequired ? "required" : "not_required" };
       const existing = await db.listRows({ databaseId: DATABASE_ID, tableId: "account_profiles", queries: [Query.equal("owner_id", userId), Query.limit(1)] });
+      if (existing.rows.length && existing.rows[0].date_of_birth !== dob) return response(res, { error: "Your date of birth is already registered. Contact TRIST support to request a correction; do not create another account." }, 409);
       const permissions = [Permission.read(Role.user(userId))];
       const accountProfile = existing.rows.length
-        ? await db.updateRow({ databaseId: DATABASE_ID, tableId: "account_profiles", rowId: existing.rows[0].$id, data })
+        ? await db.updateRow({ databaseId: DATABASE_ID, tableId: "account_profiles", rowId: existing.rows[0].$id, data: { ...data, date_of_birth: existing.rows[0].date_of_birth } })
         : await db.createRow({ databaseId: DATABASE_ID, tableId: "account_profiles", rowId: ID.unique(), data, permissions });
       return response(res, { accountProfile, ageBand });
     }
