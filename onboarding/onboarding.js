@@ -20,18 +20,18 @@
  back.onclick=()=>{if(step>0){step--;render();}};
  next.onclick=async()=>{
   status.textContent="";
-  if(step===0&&draft.role==="provider"){next.disabled=true;try{const completedPrefs={...prefs,trist_role:"provider",trist_onboarding_complete:true,trist_onboarding_draft:null};await account.updatePrefs(completedPrefs);prefs=completedPrefs;localStorage.removeItem(KEY);location.replace("../provider-coming-soon/");}catch(e){status.textContent="We couldn't save your account choice. Please try again.";next.disabled=false;}return;}
+  if(step===0&&draft.role==="provider"){next.disabled=true;try{const completedPrefs={...prefs,trist_role:"provider",trist_onboarding_complete:true,trist_provider_enabled:true,trist_enabled_modes:["provider"],trist_active_mode:"provider",trist_onboarding_draft:null};await account.updatePrefs(completedPrefs);prefs=completedPrefs;localStorage.removeItem(KEY);location.replace("../provider-coming-soon/");}catch(e){status.textContent="We couldn't save your account choice. Please try again.";next.disabled=false;}return;}
   if(step===0){step=1;render();return;}
   if(step===1){if(!draft.name.trim()||!draft.country){status.textContent="Please add your name and country.";return;}step=2;await savePrefs();render();return;}
   if(step===2){step=3;await savePrefs();render();return;}
   if(step===3){if(!draft.goal){status.textContent="Please choose what brings you to TRIST.";return;}step=4;await savePrefs();render();return;}
   next.disabled=true;next.textContent="Saving…";
-  try{const completedPrefs={...prefs,trist_role:"customer",trist_onboarding_complete:true,trist_display_name:draft.name.trim(),trist_country:draft.country.trim(),trist_city:draft.city.trim(),trist_interests:draft.interests,trist_customer_goal:draft.goal,trist_onboarding_draft:null};await account.updatePrefs(completedPrefs);prefs=completedPrefs;localStorage.removeItem(KEY);location.replace("../marketplace/");}
+  try{const completedPrefs={...prefs,trist_role:"customer",trist_onboarding_complete:true,trist_customer_enabled:true,trist_enabled_modes:[...new Set([...(prefs.trist_enabled_modes||[]),"customer"])],trist_active_mode:"customer",trist_display_name:draft.name.trim(),trist_country:draft.country.trim(),trist_city:draft.city.trim(),trist_interests:draft.interests,trist_customer_goal:draft.goal,trist_onboarding_draft:null};await account.updatePrefs(completedPrefs);prefs=completedPrefs;localStorage.removeItem(KEY);location.replace("../marketplace/");}
   catch(e){console.error("TRIST profile save:",e);status.textContent="We couldn't save your profile. Check your connection and try again.";next.disabled=false;next.innerHTML="Try again <span>→</span>";}
  };
  async function start(){try{if(!window.Appwrite)throw Error("SDK unavailable");const c=new window.Appwrite.Client().setEndpoint(ENDPOINT).setProject(PROJECT_ID);account=new window.Appwrite.Account(c);user=await account.get();prefs=await account.getPrefs()||{};
   if(prefs.trist_role==="customer"&&prefs.trist_onboarding_complete){location.replace("../marketplace/");return;}if(prefs.trist_role==="provider"&&prefs.trist_onboarding_complete){location.replace("../provider-coming-soon/");return;}
-  try{const saved=JSON.parse(localStorage.getItem(KEY)||"null");if(saved)draft={...draft,...saved};}catch(_){}if(prefs.trist_onboarding_draft&&typeof prefs.trist_onboarding_draft==="object")draft={...draft,...prefs.trist_onboarding_draft};if(!draft.name)draft.name=user.name||"";render();
+  try{const saved=JSON.parse(localStorage.getItem(KEY)||"null");if(saved)draft={...draft,...saved};}catch(_){}if(prefs.trist_onboarding_draft&&typeof prefs.trist_onboarding_draft==="object")draft={...draft,...prefs.trist_onboarding_draft};if(new URLSearchParams(location.search).get("mode")==="provider")draft.role="provider";if(!draft.name)draft.name=user.name||"";render();
  }catch(e){root.innerHTML=heading("SECURE SIGN IN REQUIRED","Let's get you connected.","We couldn't find an active TRIST session. Sign in with Google to continue.")+`<a class="continue-button" href="../">Return to sign in →</a>`;next.hidden=true;back.hidden=true;}}
  start();
 })();
