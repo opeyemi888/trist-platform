@@ -29,7 +29,8 @@
   if(!draft.role)return;next.disabled=true;next.textContent="Saving your account…";
   try{
    const modes=[...new Set([...(prefs.trist_enabled_modes||[]),draft.role])];
-   const accountProfile=await TRISTMessaging.call(client,"save_account_profile",{dateOfBirth:draft.dob,country:draft.country.trim(),city:draft.city.trim(),phone:draft.phone.trim()});\n   const completed={...prefs,trist_role:draft.role,trist_onboarding_complete:true,trist_customer_enabled:!!prefs.trist_customer_enabled||draft.role==="customer",trist_provider_enabled:!!prefs.trist_provider_enabled||draft.role==="provider",trist_enabled_modes:modes,trist_active_mode:draft.role,trist_display_name:draft.name.trim(),trist_country:draft.country.trim(),trist_city:draft.city.trim(),trist_phone:draft.phone.trim(),trist_age_band:accountProfile.ageBand,trist_dob_acknowledged:true,trist_onboarding_draft:null};
+   const accountProfile=await TRISTMessaging.call(client,"save_account_profile",{dateOfBirth:draft.dob,country:draft.country.trim(),city:draft.city.trim(),phone:draft.phone.trim()});
+   const completed={...prefs,trist_role:draft.role,trist_onboarding_complete:true,trist_customer_enabled:!!prefs.trist_customer_enabled||draft.role==="customer",trist_provider_enabled:!!prefs.trist_provider_enabled||draft.role==="provider",trist_enabled_modes:modes,trist_active_mode:draft.role,trist_display_name:draft.name.trim(),trist_country:draft.country.trim(),trist_city:draft.city.trim(),trist_phone:draft.phone.trim(),trist_age_band:accountProfile.ageBand,trist_dob_acknowledged:true,trist_onboarding_draft:null};
    await account.updatePrefs(completed);prefs=completed;localStorage.removeItem(KEY);
    location.replace(draft.role==="provider"?"../provider-coming-soon/":"../marketplace/");
   }catch(e){console.error(e);status.textContent="We couldn't save your account. Please check your connection and try again.";next.disabled=false;next.innerHTML="Try again <span>→</span>";}
