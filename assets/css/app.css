@@ -8,3 +8,24 @@
 textarea{width:100%;font:inherit;color:var(--ink);background:#fff;line-height:1.55;resize:vertical}
 .top-actions{min-width:0}
 @media(max-width:520px){.top-actions{gap:6px}.top-actions .eyebrow{display:none}.top-actions .secondary-btn{padding:10px 11px;font-size:11px}.topbar{padding:0 14px}}
+
+/* TRIST secure messaging workspace */
+.chat-layout{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:18px;margin-top:22px;min-height:480px}
+.chat-sidebar,.chat-main{background:#fff;border:1px solid var(--line,#e5eaf0);border-radius:18px;padding:16px;min-width:0}
+.chat-sidebar h2{font-size:16px;margin:2px 0 14px}
+.chat-list{display:flex;flex-direction:column;gap:8px}
+.chat-list-item{display:flex;flex-direction:column;gap:5px;text-align:left;border:1px solid #e8edf2;background:#fff;border-radius:12px;padding:13px;color:var(--ink,#172b45);cursor:pointer}
+.chat-list-item.selected,.chat-list-item:hover{border-color:#0f9d75;background:#f1faf7}
+.chat-list-item small{color:#64748b;font-size:12px}
+.chat-thread{display:flex;flex-direction:column;min-height:440px;height:100%;min-width:0}
+.chat-thread-head{display:flex;flex-direction:column;gap:4px;padding:4px 2px 14px;border-bottom:1px solid #edf0f4}
+.message-list{display:flex;flex-direction:column;gap:10px;overflow-y:auto;flex:1;max-height:380px;padding:16px 4px}
+.message-bubble{max-width:min(82%,520px);padding:11px 14px;border-radius:15px;background:#f0f3f7;align-self:flex-start;overflow-wrap:anywhere}
+.message-bubble.mine{background:#e7f7f1;align-self:flex-end}
+.message-bubble p{margin:0;white-space:pre-wrap;line-height:1.5}
+.message-bubble time{display:block;margin-top:6px;color:#718096;font-size:10px}
+.message-composer{display:flex;gap:10px;align-items:flex-end;border-top:1px solid #edf0f4;padding-top:12px}
+.message-composer textarea{flex:1;min-width:0;border:1px solid #dce4eb;border-radius:12px;padding:12px;resize:vertical}
+.message-composer button{white-space:nowrap}
+.empty-state{padding:22px 12px;text-align:center;color:#718096;font-size:13px}
+@media(max-width:700px){.chat-layout{grid-template-columns:1fr;min-height:0}.chat-sidebar{padding:12px}.chat-list{max-height:190px;overflow-y:auto}.chat-main{min-height:420px}.chat-thread{min-height:390px}.message-list{max-height:300px}.message-composer{gap:7px}.message-composer button{padding:12px}}
