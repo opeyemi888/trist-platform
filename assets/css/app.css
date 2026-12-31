@@ -54,3 +54,14 @@ textarea{width:100%;font:inherit;color:var(--ink);background:#fff;line-height:1.
 .trist-toast.is-error{border-color:#f0caca;background:#fffafa;color:#9b2929}
 .trist-toast.is-success{border-color:#cce9dc;background:#f7fcf9;color:#176b4d}
 @media(max-width:520px){.trist-toast-region{top:12px;right:12px;width:calc(100vw - 24px)}}
+
+/* Provider management workflow */
+[hidden]{display:none!important}
+.action-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.action-row .text-link{display:inline-flex;align-items:center;padding:10px 12px;font-size:12px;font-weight:700;color:var(--teal-dark)}
+.form-field textarea{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;color:var(--ink);background:#fff;resize:vertical}
+.form-field input:disabled{background:#f4f6f8;color:#657386}
+#request-skill-review:disabled{opacity:.48;cursor:not-allowed}
+#evidence-list{display:grid;gap:8px;margin:12px 0 18px}
+#evidence-list .profile-row{padding:12px 0;border-bottom:1px solid var(--line)}
+#evidence-list small{display:block;color:var(--muted);margin-top:4px}
