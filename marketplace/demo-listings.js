@@ -1,0 +1,13 @@
+/* Temporary customer-facing preview data. Remove this file and its script tag to retire all demo listings. */
+window.TRIST_MARKETPLACE_DEMOS = [
+ {category:"Brand identity",title:"Build a memorable brand identity",description:"A thoughtful visual direction for a business ready to make a strong first impression.",art:"art-brand",artTitle:"MAKE YOUR<br>MARK.",mark:"✳",price:"$85",delivery:"5 day delivery"},
+ {category:"Web development",title:"Create a polished business website",description:"A clean, responsive website concept designed to make your business easy to discover.",art:"art-web",artTitle:"DIGITAL<br>FIRST.",mark:"↗",price:"$240",delivery:"10 day delivery"},
+ {category:"Video & animation",title:"Edit engaging short-form videos",description:"Crisp edits, considered pacing and a story that keeps your audience watching.",art:"art-video",artTitle:"PLAY<br>YOUR STORY.",mark:"▶",price:"$55",delivery:"4 day delivery"},
+ {category:"Graphics & design",title:"Design scroll-stopping social graphics",description:"A cohesive set of social visuals to help your next campaign stand out.",art:"art-social",artTitle:"MADE TO<br>BE SEEN.",mark:"✳",price:"$35",delivery:"3 day delivery"},
+ {category:"Writing",title:"Write clear website and landing-page copy",description:"Purposeful words that explain what you do and guide visitors toward action.",art:"art-writing",artTitle:"WORDS<br>THAT WORK.",mark:"Aa",price:"$65",delivery:"5 day delivery"},
+ {category:"Marketing",title:"Plan a practical digital marketing campaign",description:"A focused campaign direction with clear messaging, channels and next steps.",art:"art-marketing",artTitle:"GROW WITH<br>INTENTION.",mark:"↗",price:"$110",delivery:"7 day delivery"},
+ {category:"AI services",title:"Create an AI workflow for repetitive tasks",description:"A practical automation concept to reduce manual work and simplify a process.",art:"art-ai",artTitle:"WORK<br>SMARTER.",mark:"✳",price:"$150",delivery:"7 day delivery"},
+ {category:"Graphics & design",title:"Create a clean presentation deck",description:"A refined slide design that makes complex ideas easier to understand.",art:"art-deck",artTitle:"IDEAS,<br>IN FOCUS.",mark:"▤",price:"$75",delivery:"4 day delivery"},
+ {category:"Web development",title:"Design a modern online store experience",description:"A considered storefront concept built around clarity, browsing and conversion.",art:"art-store",artTitle:"OPEN FOR<br>BUSINESS.",mark:"◇",price:"$280",delivery:"12 day delivery"},
+ {category:"Writing",title:"Polish your CV and professional profile",description:"A clear, confident presentation of your experience, strengths and direction.",art:"art-career",artTitle:"YOUR NEXT<br>CHAPTER.",mark:"↗",price:"$45",delivery:"3 day delivery"}
+];
