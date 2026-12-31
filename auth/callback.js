@@ -6,7 +6,7 @@
   const c=new window.Appwrite.Client().setEndpoint(ENDPOINT).setProject(PROJECT_ID),a=new window.Appwrite.Account(c);
   // Appwrite returns a one-time OAuth token to the success URL. Exchange it
   // for a browser session before calling account.get().
-  if(tokenId&&secret){await a.createSession({tokenId,secret});params.delete("secret");params.delete("tokenId");params.delete("userId");const clean=location.pathname+(params.toString()?"?"+params.toString():"");history.replaceState({},document.title,clean);}
+  if(tokenId&&secret){await a.createSession({tokenId,secret});params.delete("secret");params.delete("tokenId");params.delete("userId");const clean=location.pathname+(params.toString()?"?"+params.toString():"");history.replaceState({},document.title,clean);}else{throw Error("Missing OAuth token parameters in callback URL.");}
   const user=await a.get();
   try{sessionStorage.setItem(SESSION_KEY,String(Date.now()));}catch(_){}
   const p=await a.getPrefs()||{};
