@@ -13,6 +13,6 @@
   title.textContent="Welcome to TRIST";message.textContent="Your account is connected. Preparing your workspace…";
   const target=p.trist_role==="provider"?"../provider-coming-soon/":p.trist_role==="customer"&&p.trist_onboarding_complete?"../marketplace/":"../onboarding/";
   setTimeout(()=>location.replace(target),650);
- }catch(e){console.error("TRIST callback:",e);title.textContent="We couldn't finish signing in";message.textContent="TRIST couldn't complete your Google sign-in. Please return to sign in and try again.";retry.hidden=false;}}
+ }catch(e){console.error("TRIST callback:",e);title.textContent="We couldn't finish signing in";message.textContent="Sign-in error: "+(e && e.message ? e.message : "Unknown Appwrite error")+". Please return to sign in and try again.";retry.hidden=false;}}
  finish();
 })();
