@@ -4,7 +4,7 @@
  const touch=()=>{try{sessionStorage.setItem(SESSION_KEY,String(Date.now()));}catch(_){}};
  const alive=()=>{try{const t=Number(sessionStorage.getItem(SESSION_KEY)||0);return !!t&&Date.now()-t<IDLE_LIMIT;}catch(_){return false;}};
  const route=p=>location.replace(p.trist_role==="provider"?"./provider-coming-soon/":p.trist_role==="customer"&&p.trist_onboarding_complete?"./marketplace/":"./onboarding/");
- setTimeout(()=>{intro?.classList.add("intro-out");},2450);setTimeout(()=>intro?.remove(),3050);
+ setTimeout(()=>{intro?.classList.add("intro-out");},3300);setTimeout(()=>intro?.remove(),3900);
  document.getElementById("year").textContent=new Date().getFullYear();
  ["pointerdown","keydown","touchstart","scroll"].forEach(e=>addEventListener(e,touch,{passive:true}));if(alive())touch();
  if(window.Appwrite){(async()=>{try{const a=new window.Appwrite.Account(client());await a.get();if(!alive()){try{const p=await a.getPrefs()||{};await a.updatePrefs({...p,trist_role:"",trist_onboarding_complete:false,trist_onboarding_draft:null,trist_display_name:"",trist_country:"",trist_city:"",trist_interests:[],trist_customer_goal:""});await a.deleteSession("current");}catch(_){}try{sessionStorage.removeItem(SESSION_KEY);localStorage.removeItem("trist_onboarding_draft_v1");}catch(_){}return;}route(await a.getPrefs()||{});}catch(_){}})();}
