@@ -1,32 +1,5 @@
 (() => {
-  const PROJECT_ID = "6b35a29900214c6c13eb";
-  const ENDPOINT = "https://fra.cloud.appwrite.io/v1";
-  const title = document.getElementById("callback-title");
-  const message = document.getElementById("callback-message");
-  const retry = document.getElementById("retry-link");
-
-  async function finishSignIn() {
-    try {
-      if (!window.Appwrite) throw new Error("Appwrite SDK did not load.");
-      const { Client, Account } = window.Appwrite;
-      const client = new Client()
-        .setEndpoint(ENDPOINT)
-        .setProject(PROJECT_ID);
-      const account = new Account(client);
-      const user = await account.get();
-
-      title.textContent = "You're signed in";
-      message.textContent = "Welcome to TRIST" + (user.name ? ", " + user.name : "") + ". Your account is connected. Next, we'll set up how you want to use TRIST.";
-      window.setTimeout(() => {
-        window.location.replace("../onboarding/");
-      }, 1200);
-    } catch (error) {
-      console.error("TRIST OAuth callback error:", error);
-      title.textContent = "We couldn't finish signing in";
-      message.textContent = "Your Google sign-in returned, but TRIST couldn't confirm the Appwrite session. Please return to the sign-in page and try again.";
-      retry.hidden = false;
-    }
-  }
-
-  finishSignIn();
+ const PROJECT_ID="6b35a29900214c6c13eb",ENDPOINT="https://fra.cloud.appwrite.io/v1",title=document.getElementById("callback-title"),message=document.getElementById("callback-message"),retry=document.getElementById("retry-link");
+ async function finish(){try{if(!window.Appwrite)throw Error("SDK unavailable");const c=new window.Appwrite.Client().setEndpoint(ENDPOINT).setProject(PROJECT_ID),a=new window.Appwrite.Account(c);const u=await a.get(),p=await a.getPrefs()||{};title.textContent="Welcome to TRIST";message.textContent="Your account is connected. Preparing your workspace…";const target=p.trist_role==="provider"?"../provider-coming-soon/":p.trist_role==="customer"&&p.trist_onboarding_complete?"../marketplace/":"../onboarding/";setTimeout(()=>location.replace(target),650);}catch(e){console.error("TRIST callback:",e);title.textContent="We couldn't finish signing in";message.textContent="TRIST couldn't confirm your Appwrite session. Please return to sign in and try again.";retry.hidden=false;}}
+ finish();
 })();
