@@ -178,13 +178,14 @@ export default async ({ req, res, log, error }) => {
 
     if (action === "submit_skill_review") {
       const items = await db.listRows({ databaseId: DATABASE_ID, tableId: "skill_evidence", queries: [Query.equal("owner_id", userId), Query.limit(100)] });
-      if ((items.rows || []).length < 3) return response(res, { error: "Submit at least three pieces of skill evidence before requesting review." }, 400);
+      const qualifying = (items.rows || []).filter(x => ["portfolio", "work_sample", "assessment", "certificate"].includes(x.evidence_type));
+      if (qualifying.length < 3) return response(res, { error: "Submit at least three pieces of skill evidence before requesting review." }, 400);
       const existing = await db.listRows({ databaseId: DATABASE_ID, tableId: "provider_trust", queries: [Query.equal("owner_id", userId), Query.limit(1)] });
       const data = { owner_id: userId, skill_status: "submitted", trust_badge: false };
       const trust = existing.rows.length
         ? await db.updateRow({ databaseId: DATABASE_ID, tableId: "provider_trust", rowId: existing.rows[0].$id, data })
         : await db.createRow({ databaseId: DATABASE_ID, tableId: "provider_trust", rowId: ID.unique(), data, permissions: [Permission.read(Role.user(userId)), Permission.update(Role.user(userId))] });
-      return response(res, { trust, evidenceCount: items.rows.length });
+      return response(res, { trust, evidenceCount: qualifying.length });
     }
 
     if (action === "start") {
