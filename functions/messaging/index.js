@@ -619,6 +619,7 @@ export default async ({ req, res, log, error }) => {
         data: { conversation_id: conversation.$id, service_id: service.$id, customer_id: customerId, provider_id: providerId, created_by: userId, version: 1, status: "awaiting_acceptance", title: extracted.terms.title || conversation.subject || "Project proposal", terms_json: JSON.stringify(extracted.terms), ai_summary: extracted.summary },
         permissions: participantPermissions(conversation.participant_ids)
       });
+      await db.createRow({ databaseId: DATABASE_ID, tableId: "project_proposal_versions", rowId: ID.unique(), data: { proposal_id: proposal.$id, version: 1, terms_json: proposal.terms_json, ai_summary: proposal.ai_summary || "", changed_by: userId, change_reason: "Initial AI-assisted extraction from the linked conversation." }, permissions: participantPermissions(conversation.participant_ids) });
       await db.createRow({ databaseId: DATABASE_ID, tableId: MESSAGES, rowId: ID.unique(), data: { conversation_id: conversation.$id, sender_id: userId, body: "A project proposal was prepared from this conversation. Both parties must review and accept the same version. The project will not activate until the agreed initial payment is verified by TRIST.", message_type: "system" }, permissions: participantPermissions(conversation.participant_ids) });
       return response(res, { proposal, aiStatus: extracted.status, aiError: extracted.error || null, reused: false });
     }
@@ -626,7 +627,10 @@ export default async ({ req, res, log, error }) => {
     if (action === "proposal_get") {
       const conversation = await getConversation(String(body.conversationId || ""));
       const result = await db.listRows({ databaseId: DATABASE_ID, tableId: "project_proposals", queries: [Query.equal("conversation_id", conversation.$id), Query.orderDesc("$createdAt"), Query.limit(10)] });
-      return response(res, { proposals: result.rows || [] });
+      const proposals = result.rows || [];
+      const latest = proposals[0];
+      const versions = latest ? await db.listRows({ databaseId: DATABASE_ID, tableId: "project_proposal_versions", queries: [Query.equal("proposal_id", latest.$id), Query.orderAsc("version"), Query.limit(50)] }) : { rows: [] };
+      return response(res, { proposals, versions: versions.rows || [] });
     }
 
     if (action === "proposal_update") {
@@ -650,6 +654,7 @@ export default async ({ req, res, log, error }) => {
         return response(res, { error: "Complete the title, scope, total price, currency and valid full or initial part-payment amount." }, 400);
       }
       const updated = await db.updateRow({ databaseId: DATABASE_ID, tableId: "project_proposals", rowId: proposal.$id, data: { version: Number(proposal.version || 1) + 1, title: terms.title, terms_json: JSON.stringify(terms), status: "awaiting_acceptance", customer_accepted_version: null, provider_accepted_version: null, ai_summary: "Terms edited by a participant. Both parties must accept this new version." } });
+      await db.createRow({ databaseId: DATABASE_ID, tableId: "project_proposal_versions", rowId: ID.unique(), data: { proposal_id: proposal.$id, version: updated.version, terms_json: updated.terms_json, ai_summary: updated.ai_summary || "", changed_by: userId, change_reason: String(body.changeReason || "Proposal terms updated by a participant.").slice(0, 1500) }, permissions: participantPermissions([proposal.customer_id, proposal.provider_id]) });
       await db.createRow({ databaseId: DATABASE_ID, tableId: MESSAGES, rowId: ID.unique(), data: { conversation_id: proposal.conversation_id, sender_id: userId, body: "The project proposal was updated to version " + updated.version + ". Previous acceptances no longer apply; both parties must accept this version.", message_type: "system" }, permissions: participantPermissions([proposal.customer_id, proposal.provider_id]) });
       return response(res, { proposal: updated });
     }
