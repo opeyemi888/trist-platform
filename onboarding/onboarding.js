@@ -42,7 +42,7 @@
   if(!addingProvider&&prefs.trist_onboarding_complete&&prefs.trist_role==="provider"&&(prefs.trist_enabled_modes||[]).includes("provider")){location.replace("../provider-coming-soon/");return;}
   draft.name=prefs.trist_display_name||user.name||"";draft.email=user.email||"";draft.country=prefs.trist_country||"";draft.city=prefs.trist_city||"";draft.phone=prefs.trist_phone||"";draft.dob="";try{const savedAccount=await db.listRows({databaseId:"trist_marketplace",tableId:"account_profiles",queries:[window.Appwrite.Query.equal("owner_id",user.$id),window.Appwrite.Query.limit(1)]});draft.dob=savedAccount.rows?.[0]?.date_of_birth||"";if(savedAccount.rows?.[0]){draft.country=savedAccount.rows[0].country||draft.country;draft.city=savedAccount.rows[0].city||draft.city;draft.phone=savedAccount.rows[0].phone||draft.phone;}}catch(_){}
   try{const saved=JSON.parse(localStorage.getItem(KEY)||"null");if(saved)draft={...draft,...saved,email:user.email||""};}catch(_){}
-  if(addingProvider){draft.role="provider";step=1;}
+  if(addingProvider){draft.role="provider";step=draft.dob?1:0;}
   render();
  }catch(e){root.innerHTML=heading("SECURE SIGN IN REQUIRED","Let's get you connected.","We couldn't find an active TRIST session. Sign in with Google to continue.")+'<a class="continue-button" href="../">Return to sign in →</a>';next.hidden=true;back.hidden=true;}}
  start();
