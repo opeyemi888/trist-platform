@@ -154,8 +154,13 @@ export default async ({ req, res, log, error }) => {
         title: body.title == null ? row.title : String(body.title).trim().slice(0, 160),
         category: body.category == null ? row.category : String(body.category).trim().slice(0, 100),
         description: body.description == null ? row.description : String(body.description).trim().slice(0, 5000),
+        price_amount: body.priceAmount == null || body.priceAmount === "" ? row.price_amount : Number(body.priceAmount),
+        currency: body.currency == null ? row.currency : String(body.currency).trim().slice(0, 8) || null,
+        delivery_days: body.deliveryDays == null || body.deliveryDays === "" ? row.delivery_days : Number(body.deliveryDays),
         status
       };
+      if (data.price_amount != null && (!Number.isFinite(data.price_amount) || data.price_amount < 0)) return response(res, { error: "Enter a valid service price." }, 400);
+      if (data.delivery_days != null && (!Number.isInteger(data.delivery_days) || data.delivery_days < 1 || data.delivery_days > 365)) return response(res, { error: "Delivery time must be between 1 and 365 days." }, 400);
       if (!data.title || !data.category || !data.description) return response(res, { error: "Service title, category and description are required." }, 400);
       const service = await db.updateRow({ databaseId: DATABASE_ID, tableId: SERVICES, rowId: serviceId, data });
       return response(res, { service });
