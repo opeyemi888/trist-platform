@@ -75,3 +75,13 @@
 .marketplace-listing-card .marketplace-service-price{padding-top:8px;border-top:1px solid #eef1ee;color:#1b382d!important;font-size:11px!important}
 .marketplace-listing-card .secondary-btn{margin-top:0}
 @media(max-width:760px){.marketplace-listing-card .dashboard-service-cover{height:112px;min-height:112px}.marketplace-listing-card .dashboard-service-cover span{font-size:29px}.marketplace-listing-card .dashboard-service-copy{padding:10px}.marketplace-listing-card .dashboard-service-copy>b{font-size:11px}.marketplace-listing-card .marketplace-service-description{min-height:48px;font-size:9px}}
+
+/* Square marketplace cover system for all demo and live listings */
+.marketplace-listing-card .listing-art,.marketplace-listing-card .marketplace-square-cover{position:relative;display:flex;width:100%;aspect-ratio:1/1;height:auto;min-height:0;max-height:none;flex:none;overflow:hidden;border-radius:0}
+.marketplace-listing-card .listing-art{padding:clamp(14px,2vw,22px)}
+.marketplace-listing-card .marketplace-square-cover{align-items:center;justify-content:center;background:#eaf2ed;padding:0}
+.marketplace-square-cover>img{display:block;width:100%;height:100%;object-fit:cover}
+.marketplace-square-cover .marketplace-cover-fallback{display:grid;width:100%;height:100%;place-items:center;background:radial-gradient(circle at 72% 24%,#dcece3 0,transparent 38%),linear-gradient(145deg,#eef5ef,#dce9e1);color:#14785f;font:800 clamp(72px,10vw,130px)/1 Manrope,sans-serif;letter-spacing:-.08em}
+.service-cover-preview{display:grid;width:min(100%,220px);aspect-ratio:1/1;place-items:center;overflow:hidden;border:1px solid #dfe8e2;border-radius:13px;background:#edf4ef;color:#13765e;font:800 72px Manrope,sans-serif}
+.service-cover-preview img{width:100%;height:100%;object-fit:cover}
+@media(max-width:760px){.marketplace-listing-card .listing-art{min-height:0;height:auto}.marketplace-listing-card .marketplace-square-cover{height:auto;min-height:0}.marketplace-square-cover .marketplace-cover-fallback{font-size:clamp(56px,17vw,90px)}}
