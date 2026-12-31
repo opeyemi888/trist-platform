@@ -121,7 +121,8 @@ export default async ({ req, res, log, error }) => {
         city: String(body.city || "").trim().slice(0, 100),
         headline: String(body.headline || "").trim().slice(0, 180),
         bio: String(body.bio || "").trim().slice(0, 3000),
-        skills: Array.isArray(body.skills) ? body.skills.map(x => String(x).trim().slice(0, 80)).filter(Boolean).slice(0, 20) : []
+        skills: Array.isArray(body.skills) ? body.skills.map(x => String(x).trim().slice(0, 80)).filter(Boolean).slice(0, 20) : [],
+        avatar_file_id: String(body.avatarFileId || rows.rows[0].avatar_file_id || "").trim().slice(0, 64) || null
       };
       if (!data.display_name || !data.country) return response(res, { error: "Public name and country are required." }, 400);
       const profile = await db.updateRow({ databaseId: DATABASE_ID, tableId: PROFILES, rowId: rows.rows[0].$id, data });
