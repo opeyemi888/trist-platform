@@ -113,7 +113,7 @@ export default async ({ req, res, log, error }) => {
       const requiredEvidence = requiredKeys.map(findEvidence).filter(Boolean);
       const skillCount = evidenceRows.filter(x => ["portfolio", "work_sample", "assessment", "certificate"].includes(x.evidence_type)).length;
       const complete = providerEnabled && !!registration && skillCount >= 3 && requiredKeys.every(key => !!findEvidence(key));
-      const levels = requiredEvidence.map(x => x.ai_risk_level || "unknown");
+      const levels = evidenceRows.map(x => x.ai_risk_level || "unknown");
       let risk = "pending";
       if (levels.includes("high")) risk = "high";
       else if (levels.includes("medium")) risk = "medium";
@@ -244,6 +244,7 @@ export default async ({ req, res, log, error }) => {
         db.listRows({ databaseId: DATABASE_ID, tableId: "skill_evidence", queries: [Query.equal("owner_id", ownerId), Query.limit(100)] })
       ]);
       const account = await buildFounderAccount(accountUser, prefs, pr.rows[0], rr.rows[0], tr.rows[0], ar.rows[0], ev.rows || []);
+      if (decision === "approved" && account.risk_level !== "low" && !note) return response(res, { error: "For a medium- or high-risk manual approval, add your review reason first." }, 400);
       if (!rr.rows.length || !account.evidence_complete) return response(res, { error: "This provider has incomplete registration or required evidence. Request the missing information first." }, 409);
       if (decision === "approved" && account.guardian_status !== "not_required" && account.guardian_status !== "verified") return response(res, { error: "Guardian verification is still required. This account cannot be approved yet." }, 409);
       if (decision === "approved") {
