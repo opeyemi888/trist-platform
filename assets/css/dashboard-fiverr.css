@@ -58,3 +58,49 @@
 .customer-protection-note{border-radius:6px;background:#f5faf7;border-color:#dcebe2}
 @media(max-width:900px){.provider-dashboard{grid-template-columns:1fr}.provider-dashboard>.dashboard-work-section:nth-of-type(n){grid-column:1}.provider-dashboard .dashboard-service-grid,.customer-dashboard .dashboard-service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.dashboard-page{padding:20px 15px 100px}.dashboard-page h1,.provider-hero h1,.customer-welcome h1{font-size:24px}.provider-hero{align-items:flex-start;flex-direction:column}.provider-hero>.primary-btn{width:auto}.provider-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.provider-metric:nth-child(2){border-right:0}.provider-metric:nth-child(-n+2){border-bottom:1px solid #e4e5e7}.dashboard-queue-grid{grid-template-columns:1fr}.customer-dashboard-columns{grid-template-columns:1fr}.customer-search-hero{padding:20px 16px}.customer-search-hero h2{font-size:21px}.customer-search button{width:auto}.customer-category-chips{padding-top:12px}.provider-dashboard .dashboard-service-grid,.customer-dashboard .dashboard-service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.provider-dashboard>.dashboard-work-section{padding:14px}.dashboard-section-heading{align-items:flex-start}}
+
+/* Dashboard card readability refinement */
+.dashboard-page .dashboard-work-section{padding:22px 23px}
+.dashboard-page .dashboard-section-heading{margin-bottom:19px}
+.dashboard-page .dashboard-section-heading h2{font-size:20px;font-weight:750;line-height:1.3}
+.dashboard-page .dashboard-section-heading .eyebrow{font-size:10px;letter-spacing:.09em}
+.dashboard-page .provider-metric span{font-size:12px;font-weight:650;color:#55575d;line-height:1.35}
+.dashboard-page .provider-metric strong{font-size:30px;line-height:1.1;font-weight:750;letter-spacing:-.8px}
+.dashboard-page .provider-metric small{font-size:11px;line-height:1.45;margin-top:5px}
+.dashboard-page .dashboard-queue-card{padding:17px 16px;min-height:132px;transition:border-color .15s,background .15s}
+.dashboard-page .dashboard-queue-card:hover{border-color:#a8d8bf;background:#fbfefc}
+.dashboard-page .queue-count{width:37px;height:37px;font-size:15px;margin-bottom:13px}
+.dashboard-page .dashboard-queue-card b{display:block;font-size:14px;line-height:1.35;font-weight:750}
+.dashboard-page .dashboard-queue-card p{font-size:12px;line-height:1.55;margin-top:7px;color:#62646a}
+.dashboard-page .dashboard-project-row{gap:13px;padding:15px 5px}
+.dashboard-page .project-avatar{width:37px;height:37px;display:grid;place-items:center;flex:none;font-size:14px}
+.dashboard-page .project-main{min-width:0;display:grid;gap:4px}
+.dashboard-page .project-main b{font-size:13px;line-height:1.4}
+.dashboard-page .project-main small{font-size:11px;line-height:1.4}
+.dashboard-page .project-state{font-size:11px;font-weight:700;white-space:nowrap}
+.dashboard-page .dashboard-service-card{box-shadow:0 1px 2px rgba(0,0,0,.025)}
+.dashboard-page .dashboard-service-cover{height:116px}
+.dashboard-page .dashboard-service-copy{padding:14px}
+.dashboard-page .dashboard-service-copy>b{display:block;font-size:14px;line-height:1.4;font-weight:750}
+.dashboard-page .dashboard-service-copy p{font-size:12px;line-height:1.5;margin:7px 0;color:#62646a}
+.dashboard-page .service-live-state{display:inline-flex;align-items:center;gap:5px;font-size:11px}
+.dashboard-page .service-live-state:before{content:"";width:7px;height:7px;border-radius:50%;background:#1dbf73}
+.dashboard-page .provider-trust-panel h2{font-size:18px;font-weight:750}
+.dashboard-page .provider-trust-panel p{font-size:12px;line-height:1.5;margin:6px 0}
+.dashboard-page .text-link{font-size:12px}
+.dashboard-page .dashboard-data-note{font-size:11px;line-height:1.5}
+@media(max-width:620px){
+ .dashboard-page .dashboard-work-section{padding:17px 15px}
+ .dashboard-page .dashboard-section-heading h2{font-size:18px}
+ .dashboard-page .dashboard-queue-card{min-height:0;padding:15px}
+ .dashboard-page .dashboard-queue-card b{font-size:13px}
+ .dashboard-page .dashboard-queue-card p{font-size:11px}
+ .dashboard-page .provider-metric{padding:15px 13px}
+ .dashboard-page .provider-metric span{font-size:11px}
+ .dashboard-page .provider-metric strong{font-size:27px}
+ .dashboard-page .provider-metric small{font-size:10px}
+ .dashboard-page .dashboard-service-cover{height:92px}
+ .dashboard-page .dashboard-service-copy{padding:11px}
+ .dashboard-page .dashboard-service-copy>b{font-size:12px}
+ .dashboard-page .dashboard-service-copy p{font-size:11px}
+}
