@@ -26,8 +26,8 @@ async function assessEvidenceMetadata(evidence) {
       "A high risk level means unclear or inconsistent metadata requiring human attention, never a fraud finding. Do not infer sensitive traits.",
       JSON.stringify({ providerType: evidence.providerType, evidenceType: evidence.evidenceType, requirementKey: evidence.requirementKey, title: evidence.title, description: evidence.description })
     ].join("\n\n");
-    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(apiKey), {
-      method: "POST", headers: { "Content-Type": "application/json" },
+    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
+      method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
       body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", temperature: 0.1 } })
     });
     if (!response.ok) throw new Error("Gemini request failed with status " + response.status);
