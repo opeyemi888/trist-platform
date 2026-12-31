@@ -1,4 +1,4 @@
-const sdk = require("node-appwrite");
+import { Client, Users, TablesDB, ID, Permission, Role, Query } from "node-appwrite";
 
 const DATABASE_ID = "trist_marketplace";
 const CONVERSATIONS = "conversations";
@@ -23,12 +23,12 @@ export default async ({ req, res, log, error }) => {
       return response(res, { error: "Messaging service is not configured." }, 500);
     }
 
-    const client = new sdk.Client()
+    const client = new Client()
       .setEndpoint(endpoint)
       .setProject(projectId)
       .setKey(apiKey);
-    const users = new sdk.Users(client);
-    const db = new sdk.TablesDB(client);
+    const users = new Users(client);
+    const db = new TablesDB(client);
     const body = req.bodyJson || {};
     const action = String(body.action || "");
 
@@ -37,7 +37,7 @@ export default async ({ req, res, log, error }) => {
 
     const participantPermissions = (ids) => [
       ...new Set(ids)
-    ].flatMap((id) => [sdk.Permission.read(sdk.Role.user(id))]);
+    ].flatMap((id) => [Permission.read(Role.user(id))]);
 
     const getConversation = async (conversationId) => {
       if (!conversationId || typeof conversationId !== "string") {
@@ -83,9 +83,9 @@ export default async ({ req, res, log, error }) => {
       } else {
         const [senderProfiles, recipientProfiles] = await Promise.all([
           db.listRows({ databaseId: DATABASE_ID, tableId: PROFILES,
-            queries: [sdk.Query.equal("owner_id", userId), sdk.Query.limit(1)] }),
+            queries: [Query.equal("owner_id", userId), Query.limit(1)] }),
           db.listRows({ databaseId: DATABASE_ID, tableId: PROFILES,
-            queries: [sdk.Query.equal("owner_id", recipientId), sdk.Query.limit(1)] })
+            queries: [Query.equal("owner_id", recipientId), Query.limit(1)] })
         ]);
         if (!senderProfiles.rows.length || !recipientProfiles.rows.length) {
           return response(res, { error: "Provider collaboration is available to provider accounts." }, 403);
@@ -96,7 +96,7 @@ export default async ({ req, res, log, error }) => {
       const row = await db.createRow({
         databaseId: DATABASE_ID,
         tableId: CONVERSATIONS,
-        rowId: sdk.ID.unique(),
+        rowId: ID.unique(),
         data: {
           created_by: userId,
           conversation_type: type,
@@ -114,9 +114,9 @@ export default async ({ req, res, log, error }) => {
         databaseId: DATABASE_ID,
         tableId: CONVERSATIONS,
         queries: [
-          sdk.Query.contains("participant_ids", userId),
-          sdk.Query.orderDesc("$updatedAt"),
-          sdk.Query.limit(100)
+          Query.contains("participant_ids", userId),
+          Query.orderDesc("$updatedAt"),
+          Query.limit(100)
         ]
       });
       return response(res, { conversations: result.rows || [] });
@@ -128,9 +128,9 @@ export default async ({ req, res, log, error }) => {
         databaseId: DATABASE_ID,
         tableId: MESSAGES,
         queries: [
-          sdk.Query.equal("conversation_id", conversation.$id),
-          sdk.Query.orderAsc("$createdAt"),
-          sdk.Query.limit(100)
+          Query.equal("conversation_id", conversation.$id),
+          Query.orderAsc("$createdAt"),
+          Query.limit(100)
         ]
       });
       return response(res, { messages: result.rows || [] });
@@ -148,7 +148,7 @@ export default async ({ req, res, log, error }) => {
       const message = await db.createRow({
         databaseId: DATABASE_ID,
         tableId: MESSAGES,
-        rowId: sdk.ID.unique(),
+        rowId: ID.unique(),
         data: {
           conversation_id: conversation.$id,
           sender_id: userId,
