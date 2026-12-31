@@ -98,3 +98,32 @@
 #services.marketplace-listing-grid .listing-card-body,#services.marketplace-listing-grid .dashboard-service-copy{width:100%;min-width:0;flex:1}
 @media(max-width:900px){#services.marketplace-listing-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}}
 @media(max-width:420px){#services.marketplace-listing-grid{gap:10px}}
+
+
+/* TRIST marketplace service-cover standard: 4:3 for demos and live services */
+#services.marketplace-listing-grid>.marketplace-listing-card>.listing-art,
+#services.marketplace-listing-grid>.marketplace-listing-card>.marketplace-square-cover,
+.marketplace-listing-card .listing-art,
+.marketplace-listing-card .marketplace-square-cover{
+  aspect-ratio:4/3!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  flex:0 0 auto!important;
+}
+#services.marketplace-listing-grid .marketplace-square-cover>img,
+.marketplace-listing-card .marketplace-square-cover>img{
+  width:100%;height:100%;object-fit:cover;
+}
+#services.marketplace-listing-grid .marketplace-cover-fallback,
+.marketplace-listing-card .marketplace-cover-fallback{
+  width:100%;height:100%;aspect-ratio:4/3;
+}
+.service-cover-preview{aspect-ratio:4/3!important;width:min(100%,260px)}
+@media(max-width:760px){
+  #services.marketplace-listing-grid>.marketplace-listing-card>.listing-art,
+  #services.marketplace-listing-grid>.marketplace-listing-card>.marketplace-square-cover,
+  .marketplace-listing-card .listing-art,
+  .marketplace-listing-card .marketplace-square-cover{aspect-ratio:4/3!important}
+}
