@@ -4,10 +4,18 @@
   if(!window.Appwrite)throw Error("Appwrite SDK unavailable");
   const params=new URLSearchParams(location.search),tokenId=params.get("tokenId")||params.get("userId"),secret=params.get("secret");
   const c=new window.Appwrite.Client().setEndpoint(ENDPOINT).setProject(PROJECT_ID),a=new window.Appwrite.Account(c);
-  // Appwrite returns a one-time OAuth token to the success URL. Exchange it
-  // for a browser session before calling account.get().
-  if(tokenId&&secret){await a.createSession({tokenId,secret});params.delete("secret");params.delete("tokenId");params.delete("userId");const clean=location.pathname+(params.toString()?"?"+params.toString():"");history.replaceState({},document.title,clean);}else{throw Error("Missing OAuth token parameters in callback URL.");}
-  const user=await a.get();
+  // Reuse an existing authenticated session. Only exchange the one-time
+  // OAuth token when no browser session is active.
+  let user=null;
+  try{user=await a.get();}catch(_){}
+  if(!user){
+   if(!tokenId||!secret)throw Error("No active session or OAuth token was found.");
+   await a.createSession({tokenId,secret});
+   params.delete("secret");params.delete("tokenId");params.delete("userId");
+   const clean=location.pathname+(params.toString()?"?"+params.toString():"");
+   history.replaceState({},document.title,clean);
+   user=await a.get();
+  }
   const p=await a.getPrefs()||{};
   title.textContent="Welcome to TRIST";message.textContent="Your account is connected. Preparing your workspace…";
   const target=p.trist_role==="provider"?"../provider-coming-soon/":p.trist_role==="customer"&&p.trist_onboarding_complete?"../marketplace/":"../onboarding/";
