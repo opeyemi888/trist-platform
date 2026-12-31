@@ -1,0 +1,12 @@
+{
+  "name": "trist-messaging",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "node-appwrite": "^21.1.0"
+  }
+}
