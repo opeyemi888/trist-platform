@@ -59,6 +59,48 @@ export default async ({ req, res, log, error }) => {
       return row;
     };
 
+    if (action === "create_profile") {
+      const existing = await db.listRows({ databaseId: DATABASE_ID, tableId: PROFILES, queries: [Query.equal("owner_id", userId), Query.limit(1)] });
+      if (existing.rows.length) return response(res, { error: "A provider profile already exists for this account." }, 409);
+      const providerType = String(body.providerType || "");
+      const displayName = String(body.displayName || "").trim().slice(0, 120);
+      const country = String(body.country || "").trim().slice(0, 100);
+      if (!["individual", "business", "team"].includes(providerType) || !displayName || !country) return response(res, { error: "Choose a provider type and enter your public name and country." }, 400);
+      const skills = Array.isArray(body.skills) ? body.skills.map(x => String(x).trim().slice(0, 80)).filter(Boolean).slice(0, 20) : [];
+      const profile = await db.createRow({ databaseId: DATABASE_ID, tableId: PROFILES, rowId: ID.unique(),
+        data: { owner_id: userId, display_name: displayName, provider_type: providerType, country,
+          city: String(body.city || "").trim().slice(0, 100), headline: String(body.headline || "").trim().slice(0, 180),
+          bio: String(body.bio || "").trim().slice(0, 3000), skills, availability: "offline", published: true },
+        permissions: [Permission.read(Role.any()), Permission.update(Role.user(userId)), Permission.delete(Role.user(userId))] });
+      return response(res, { profile });
+    }
+
+    if (action === "create_service") {
+      const profileRows = await db.listRows({ databaseId: DATABASE_ID, tableId: PROFILES, queries: [Query.equal("owner_id", userId), Query.limit(1)] });
+      if (!profileRows.rows.length) return response(res, { error: "Create your provider profile first." }, 403);
+      const title = String(body.title || "").trim().slice(0, 160), category = String(body.category || "").trim().slice(0, 100), description = String(body.description || "").trim().slice(0, 5000);
+      if (!title || !category || !description) return response(res, { error: "Complete the service title, category and description." }, 400);
+      const price = body.priceAmount === "" || body.priceAmount == null ? null : Number(body.priceAmount);
+      const days = body.deliveryDays === "" || body.deliveryDays == null ? null : Number(body.deliveryDays);
+      if (price !== null && (!Number.isFinite(price) || price < 0)) return response(res, { error: "Enter a valid service price." }, 400);
+      if (days !== null && (!Number.isInteger(days) || days < 1 || days > 365)) return response(res, { error: "Delivery time must be between 1 and 365 days." }, 400);
+      const service = await db.createRow({ databaseId: DATABASE_ID, tableId: SERVICES, rowId: ID.unique(),
+        data: { owner_id: userId, provider_profile_id: profileRows.rows[0].$id, title, category, description,
+          price_amount: price, currency: String(body.currency || "").trim().slice(0, 8) || null, delivery_days: days, status: "published" },
+        permissions: [Permission.read(Role.any()), Permission.update(Role.user(userId)), Permission.delete(Role.user(userId))] });
+      return response(res, { service });
+    }
+
+    if (action === "submit_evidence") {
+      const allowed = ["portfolio", "work_sample", "assessment", "certificate", "business_proof", "team_authority"];
+      const type = String(body.evidenceType || ""), title = String(body.title || "").trim().slice(0, 160);
+      if (!allowed.includes(type) || !title) return response(res, { error: "Choose an evidence type and enter a title." }, 400);
+      const evidence = await db.createRow({ databaseId: DATABASE_ID, tableId: "skill_evidence", rowId: ID.unique(),
+        data: { owner_id: userId, evidence_type: type, title, description: String(body.description || "").trim().slice(0, 3000), review_status: "submitted" },
+        permissions: [Permission.read(Role.user(userId)), Permission.update(Role.user(userId)), Permission.delete(Role.user(userId))] });
+      return response(res, { evidence });
+    }
+
     if (action === "start") {
       const recipientId = String(body.recipientId || "");
       const type = String(body.conversationType || "");
