@@ -516,6 +516,30 @@ export default async ({ req, res, log, error }) => {
       }
 
       const participants = [userId, recipientId];
+      // Reuse an existing open thread for this exact service enquiry or provider pair.
+      // This prevents repeated taps from creating duplicate conversations.
+      const existingQueries = [
+        Query.contains("participant_ids", userId),
+        Query.contains("participant_ids", recipientId),
+        Query.equal("conversation_type", type),
+        Query.equal("status", "open"),
+        Query.limit(10)
+      ];
+      if (type === "customer_provider") existingQueries.push(Query.equal("service_id", serviceId));
+      const existingThreads = await db.listRows({
+        databaseId: DATABASE_ID,
+        tableId: CONVERSATIONS,
+        queries: existingQueries
+      });
+      const existingThread = (existingThreads.rows || []).find(row =>
+        Array.isArray(row.participant_ids) &&
+        row.participant_ids.length === 2 &&
+        row.participant_ids.includes(userId) &&
+        row.participant_ids.includes(recipientId) &&
+        (type !== "customer_provider" || row.service_id === serviceId)
+      );
+      if (existingThread) return response(res, { conversation: existingThread, reused: true });
+
       const row = await db.createRow({
         databaseId: DATABASE_ID,
         tableId: CONVERSATIONS,
@@ -524,12 +548,13 @@ export default async ({ req, res, log, error }) => {
           created_by: userId,
           conversation_type: type,
           participant_ids: participants,
+          service_id: type === "customer_provider" ? serviceId : null,
           subject: subject || (type === "provider_collaboration" ? "Provider collaboration" : "Service enquiry"),
           status: "open"
         },
         permissions: participantPermissions(participants)
       });
-      return response(res, { conversation: row });
+      return response(res, { conversation: row, reused: false });
     }
 
     if (action === "list") {
