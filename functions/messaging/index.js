@@ -104,7 +104,8 @@ export default async ({ req, res, log, error }) => {
       if (age < 13) return response(res, { error: "TRIST registration is available from age 13." }, 403);
       if (birth > today) return response(res, { error: "Date of birth cannot be in the future." }, 400);
       const ageBand = age < 16 ? "13_15" : age < 18 ? "16_17" : "18_plus";
-      const data = { owner_id: userId, date_of_birth: dob, country, city: String(body.city || "").trim().slice(0, 100), phone: String(body.phone || "").trim().slice(0, 30) || null, age_band: ageBand, dob_acknowledged: true };
+      const guardianRequired = age < 18;
+      const data = { owner_id: userId, date_of_birth: dob, country, city: String(body.city || "").trim().slice(0, 100), phone: String(body.phone || "").trim().slice(0, 30) || null, age_band: ageBand, dob_acknowledged: true, guardian_required: guardianRequired, guardian_status: guardianRequired ? "required" : "not_required" };
       const existing = await db.listRows({ databaseId: DATABASE_ID, tableId: "account_profiles", queries: [Query.equal("owner_id", userId), Query.limit(1)] });
       const permissions = [Permission.read(Role.user(userId))];
       const accountProfile = existing.rows.length
