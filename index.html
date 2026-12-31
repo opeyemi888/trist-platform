@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101d2d">
+  <meta name="description" content="Find and hire trusted digital-service professionals around the world with TRIST.">
+  <title>TRIST — Trust every transaction</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/css/auth.css">
+  <script src="https://sdk.appwrite.io/web/30.1.0/sdk.min.js" defer></script>
+  <script src="./js/auth.js" defer></script>
+</head>
+<body>
+  <main class="auth-layout">
+    <section class="story-panel" aria-label="About TRIST">
+      <a class="brand" href="./" aria-label="TRIST home">
+        <span class="brand-mark" aria-hidden="true">T</span>
+        <span>TRIST</span>
+      </a>
+
+      <div class="story-content">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> THE GLOBAL DIGITAL SERVICES MARKETPLACE</div>
+        <h1>Good work starts<br>with <span>trust.</span></h1>
+        <p class="story-copy">Find the right people, agree on the details, and move every project forward with confidence.</p>
+
+        <div class="trust-visual" aria-hidden="true">
+          <div class="orbit orbit-one"></div>
+          <div class="orbit orbit-two"></div>
+          <div class="orbit orbit-three"></div>
+          <div class="visual-core"><span class="core-check">✓</span></div>
+          <div class="float-card card-top"><span class="mini-icon">↗</span><span><b>Clear agreements</b><small>Every detail, understood</small></span></div>
+          <div class="float-card card-bottom"><span class="mini-shield">◇</span><span><b>Protected progress</b><small>Confidence at every step</small></span></div>
+          <span class="spark spark-a">✦</span><span class="spark spark-b">✧</span>
+        </div>
+      </div>
+
+      <div class="story-footer">
+        <span>TRUST EVERY TRANSACTION</span>
+        <span class="footer-line"></span>
+        <span>BUILT FOR WORK WITHOUT BORDERS</span>
+      </div>
+    </section>
+
+    <section class="form-panel">
+      <div class="form-topline"><span>WELCOME TO TRIST</span><span class="secure-label"><span class="secure-dot"></span> SECURE SIGN IN</span></div>
+      <div class="auth-card">
+        <div class="mobile-brand"><span class="brand-mark">T</span><span>TRIST</span></div>
+        <div class="welcome-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none"><path d="M24 5.5 39 11v11.3c0 9.2-6.3 16.7-15 20.2-8.7-3.5-15-11-15-20.2V11l15-5.5Z" stroke="currentColor" stroke-width="1.7"/><path d="m17.5 23.8 4.3 4.3 9-9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <p class="section-kicker">YOUR NEXT CHAPTER STARTS HERE</p>
+        <h2>Make work<br><span>work better.</span></h2>
+        <p class="intro-copy">Sign in to discover opportunities, connect with talented people, and get great work done.</p>
+
+        <button class="google-button" id="google-sign-in" type="button">
+          <svg class="google-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.73 7.18l7.64 5.93c4.46-4.12 7.13-10.2 7.13-17.58Z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.53 2.56 10.78l7.97-6.19Z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.87l-7.64-5.93c-2.12 1.42-4.84 2.27-8.26 2.27-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 43.62 14.62 48 24 48Z"/></svg>
+          <span>Continue with Google</span>
+          <span class="button-arrow" aria-hidden="true">→</span>
+        </button>
+        <div class="status-message" id="auth-status" role="status" aria-live="polite"></div>
+        <div class="divider"><span></span><small>ONE ACCOUNT. MORE POSSIBILITIES.</small><span></span></div>
+        <p class="account-note">Whether you're here to hire or offer a service, you can do both with one TRIST account.</p>
+        <p class="legal-note">By continuing, you agree to use TRIST responsibly and keep your account secure.</p>
+      </div>
+      <footer class="form-footer"><span>© <span id="year"></span> TRIST</span><span>Trust every transaction.</span></footer>
+    </section>
+  </main>
+</body>
+</html>
