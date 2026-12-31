@@ -112,7 +112,7 @@ export default async ({ req, res, log, error }) => {
         (!x.requirement_key && (key === "skill_assessment" ? ["assessment", "certificate"].includes(x.evidence_type) : x.evidence_type === key)));
       const requiredEvidence = requiredKeys.map(findEvidence).filter(Boolean);
       const skillCount = evidenceRows.filter(x => ["portfolio", "work_sample", "assessment", "certificate"].includes(x.evidence_type)).length;
-      const complete = providerEnabled && !!registration && skillCount >= 3 && requiredKeys.every(key => !!findEvidence(key));
+      const complete = providerEnabled && !!registration && registration.verification_status !== "rejected" && skillCount >= 3 && requiredKeys.every(key => { const item = findEvidence(key); return !!item && item.review_status !== "rejected"; });
       const levels = evidenceRows.map(x => x.ai_risk_level || "unknown");
       let risk = "pending";
       if (levels.includes("high")) risk = "high";
