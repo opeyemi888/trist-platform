@@ -75,6 +75,59 @@ export default async ({ req, res, log, error }) => {
       return response(res, { profile });
     }
 
+    if (action === "save_registration") {
+      const providerType = String(body.providerType || "");
+      const operatingStructure = String(body.operatingStructure || "");
+      const country = String(body.registrationCountry || "").trim().slice(0, 100);
+      if (!["individual", "business", "team"].includes(providerType) || !["independent", "registered_business"].includes(operatingStructure) || !country) {
+        return response(res, { error: "Complete the required provider registration details." }, 400);
+      }
+      const legalName = String(body.legalName || "").trim().slice(0, 160);
+      const tradingName = String(body.tradingName || "").trim().slice(0, 160);
+      const registrationNumber = String(body.registrationNumber || "").trim().slice(0, 100);
+      const authority = String(body.registrationAuthority || "").trim().slice(0, 160);
+      const businessType = String(body.businessType || "").trim().slice(0, 100);
+      const teamName = String(body.teamName || "").trim().slice(0, 160);
+      const representativeName = String(body.representativeName || "").trim().slice(0, 160);
+      const teamSize = body.teamSize === "" || body.teamSize == null ? null : Number(body.teamSize);
+      if (operatingStructure === "registered_business" && (!legalName || !businessType)) {
+        return response(res, { error: "Enter the registered legal name and business type. Registration documents can be submitted later." }, 400);
+      }
+      if (providerType === "team" && (!teamName || !representativeName || !Number.isInteger(teamSize) || teamSize < 1)) {
+        return response(res, { error: "Enter the team name, representative and team size." }, 400);
+      }
+      const data = {
+        owner_id: userId, provider_type: providerType, operating_structure: operatingStructure,
+        legal_name: legalName || null, trading_name: tradingName || null, registration_country: country,
+        registration_number: registrationNumber || null, registration_authority: authority || null,
+        business_type: businessType || null, registered_address: String(body.registeredAddress || "").trim().slice(0, 1000) || null,
+        team_name: teamName || null, representative_name: representativeName || null, team_size: teamSize,
+        verification_status: "not_started"
+      };
+      const existing = await db.listRows({ databaseId: DATABASE_ID, tableId: "provider_registrations", queries: [Query.equal("owner_id", userId), Query.limit(1)] });
+      const permissions = [Permission.read(Role.user(userId)), Permission.update(Role.user(userId)), Permission.delete(Role.user(userId))];
+      const registration = existing.rows.length
+        ? await db.updateRow({ databaseId: DATABASE_ID, tableId: "provider_registrations", rowId: existing.rows[0].$id, data })
+        : await db.createRow({ databaseId: DATABASE_ID, tableId: "provider_registrations", rowId: ID.unique(), data, permissions });
+      return response(res, { registration });
+    }
+
+    if (action === "update_profile") {
+      const rows = await db.listRows({ databaseId: DATABASE_ID, tableId: PROFILES, queries: [Query.equal("owner_id", userId), Query.limit(1)] });
+      if (!rows.rows.length) return response(res, { error: "Provider profile not found." }, 404);
+      const data = {
+        display_name: String(body.displayName || "").trim().slice(0, 120),
+        country: String(body.country || "").trim().slice(0, 100),
+        city: String(body.city || "").trim().slice(0, 100),
+        headline: String(body.headline || "").trim().slice(0, 180),
+        bio: String(body.bio || "").trim().slice(0, 3000),
+        skills: Array.isArray(body.skills) ? body.skills.map(x => String(x).trim().slice(0, 80)).filter(Boolean).slice(0, 20) : []
+      };
+      if (!data.display_name || !data.country) return response(res, { error: "Public name and country are required." }, 400);
+      const profile = await db.updateRow({ databaseId: DATABASE_ID, tableId: PROFILES, rowId: rows.rows[0].$id, data });
+      return response(res, { profile });
+    }
+
     if (action === "create_service") {
       const profileRows = await db.listRows({ databaseId: DATABASE_ID, tableId: PROFILES, queries: [Query.equal("owner_id", userId), Query.limit(1)] });
       if (!profileRows.rows.length) return response(res, { error: "Create your provider profile first." }, 403);
@@ -86,8 +139,25 @@ export default async ({ req, res, log, error }) => {
       if (days !== null && (!Number.isInteger(days) || days < 1 || days > 365)) return response(res, { error: "Delivery time must be between 1 and 365 days." }, 400);
       const service = await db.createRow({ databaseId: DATABASE_ID, tableId: SERVICES, rowId: ID.unique(),
         data: { owner_id: userId, provider_profile_id: profileRows.rows[0].$id, title, category, description,
-          price_amount: price, currency: String(body.currency || "").trim().slice(0, 8) || null, delivery_days: days, status: "published" },
+          price_amount: price, currency: String(body.currency || "").trim().slice(0, 8) || null, delivery_days: days, status: ["draft", "published"].includes(String(body.status || "published")) ? String(body.status || "published") : "draft" },
         permissions: [Permission.read(Role.any()), Permission.update(Role.user(userId)), Permission.delete(Role.user(userId))] });
+      return response(res, { service });
+    }
+
+    if (action === "update_service") {
+      const serviceId = String(body.serviceId || "");
+      const row = await db.getRow({ databaseId: DATABASE_ID, tableId: SERVICES, rowId: serviceId });
+      if (row.owner_id !== userId) return response(res, { error: "You cannot manage this service." }, 403);
+      const status = String(body.status || row.status);
+      if (!["draft", "published", "paused"].includes(status)) return response(res, { error: "Invalid service status." }, 400);
+      const data = {
+        title: body.title == null ? row.title : String(body.title).trim().slice(0, 160),
+        category: body.category == null ? row.category : String(body.category).trim().slice(0, 100),
+        description: body.description == null ? row.description : String(body.description).trim().slice(0, 5000),
+        status
+      };
+      if (!data.title || !data.category || !data.description) return response(res, { error: "Service title, category and description are required." }, 400);
+      const service = await db.updateRow({ databaseId: DATABASE_ID, tableId: SERVICES, rowId: serviceId, data });
       return response(res, { service });
     }
 
@@ -96,9 +166,20 @@ export default async ({ req, res, log, error }) => {
       const type = String(body.evidenceType || ""), title = String(body.title || "").trim().slice(0, 160);
       if (!allowed.includes(type) || !title) return response(res, { error: "Choose an evidence type and enter a title." }, 400);
       const evidence = await db.createRow({ databaseId: DATABASE_ID, tableId: "skill_evidence", rowId: ID.unique(),
-        data: { owner_id: userId, evidence_type: type, title, description: String(body.description || "").trim().slice(0, 3000), review_status: "submitted" },
+        data: { owner_id: userId, evidence_type: type, title, description: String(body.description || "").trim().slice(0, 3000), reference_url: String(body.referenceUrl || "").trim().slice(0, 2048) || null, review_status: "submitted" },
         permissions: [Permission.read(Role.user(userId)), Permission.update(Role.user(userId)), Permission.delete(Role.user(userId))] });
       return response(res, { evidence });
+    }
+
+    if (action === "submit_skill_review") {
+      const items = await db.listRows({ databaseId: DATABASE_ID, tableId: "skill_evidence", queries: [Query.equal("owner_id", userId), Query.limit(100)] });
+      if ((items.rows || []).length < 3) return response(res, { error: "Submit at least three pieces of skill evidence before requesting review." }, 400);
+      const existing = await db.listRows({ databaseId: DATABASE_ID, tableId: "provider_trust", queries: [Query.equal("owner_id", userId), Query.limit(1)] });
+      const data = { owner_id: userId, skill_status: "submitted", trust_badge: false };
+      const trust = existing.rows.length
+        ? await db.updateRow({ databaseId: DATABASE_ID, tableId: "provider_trust", rowId: existing.rows[0].$id, data })
+        : await db.createRow({ databaseId: DATABASE_ID, tableId: "provider_trust", rowId: ID.unique(), data, permissions: [Permission.read(Role.user(userId)), Permission.update(Role.user(userId))] });
+      return response(res, { trust, evidenceCount: items.rows.length });
     }
 
     if (action === "start") {
