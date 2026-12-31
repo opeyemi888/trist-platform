@@ -5,7 +5,7 @@
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(draft));}catch(_){}}
  function heading(k,t,p){return '<div class="step-kicker">'+k+'</div><h1 class="step-title">'+t+'</h1><p class="step-copy">'+p+'</p>';}
- function ageFromDob(v){if(!v)return null;const d=new Date(v+"T00:00:00");if(Number.isNaN(d.getTime()))return null;const n=new Date();let a=n.getFullYear()-d.getFullYear();if(n.getMonth()<d.getMonth()||(n.getMonth()===d.getMonth()&&n.getDate()<d.getDate()))a--;return a;}
+ function ageFromDob(v){if(!v)return null;const d=new Date(v+"T00:00:00");if(Number.isNaN(d.getTime())||d.toISOString().slice(0,10)!==v)return null;const n=new Date();let a=n.getFullYear()-d.getFullYear();if(n.getMonth()<d.getMonth()||(n.getMonth()===d.getMonth()&&n.getDate()<d.getDate()))a--;return a;}
  function render(){
   status.textContent="";back.hidden=step===0;label.textContent=step===0?"BASIC ACCOUNT INFORMATION":"ACCOUNT EXPERIENCE";count.textContent="STEP "+(step+1)+" OF 2";fill.style.width=((step+1)*50)+"%";
   if(step===0){
