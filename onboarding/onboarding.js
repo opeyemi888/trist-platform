@@ -28,17 +28,20 @@
   }
   if(!draft.role)return;next.disabled=true;next.textContent="Saving your account…";
   try{
-   const completed={...prefs,trist_role:draft.role,trist_onboarding_complete:true,trist_customer_enabled:draft.role==="customer",trist_provider_enabled:draft.role==="provider",trist_enabled_modes:[draft.role],trist_active_mode:draft.role,trist_display_name:draft.name.trim(),trist_country:draft.country.trim(),trist_city:draft.city.trim(),trist_phone:draft.phone.trim(),trist_date_of_birth:draft.dob,trist_age_band:(ageFromDob(draft.dob)<16?"13_15":ageFromDob(draft.dob)<18?"16_17":"18_plus"),trist_dob_acknowledged:true,trist_onboarding_draft:null};
+   const modes=[...new Set([...(prefs.trist_enabled_modes||[]),draft.role])];
+   const completed={...prefs,trist_role:draft.role,trist_onboarding_complete:true,trist_customer_enabled:!!prefs.trist_customer_enabled||draft.role==="customer",trist_provider_enabled:!!prefs.trist_provider_enabled||draft.role==="provider",trist_enabled_modes:modes,trist_active_mode:draft.role,trist_display_name:draft.name.trim(),trist_country:draft.country.trim(),trist_city:draft.city.trim(),trist_phone:draft.phone.trim(),trist_date_of_birth:draft.dob,trist_age_band:(ageFromDob(draft.dob)<16?"13_15":ageFromDob(draft.dob)<18?"16_17":"18_plus"),trist_dob_acknowledged:true,trist_onboarding_draft:null};
    await account.updatePrefs(completed);prefs=completed;localStorage.removeItem(KEY);
    location.replace(draft.role==="provider"?"../provider-coming-soon/":"../marketplace/");
   }catch(e){console.error(e);status.textContent="We couldn't save your account. Please check your connection and try again.";next.disabled=false;next.innerHTML="Try again <span>→</span>";}
  };
  async function start(){try{
   if(!window.Appwrite)throw Error("Appwrite SDK unavailable");const c=new window.Appwrite.Client().setEndpoint(ENDPOINT).setProject(PROJECT_ID);account=new window.Appwrite.Account(c);user=await account.get();prefs=await account.getPrefs()||{};
-  if(prefs.trist_onboarding_complete&&prefs.trist_role==="customer"&&(prefs.trist_enabled_modes||[]).includes("customer")){location.replace("../marketplace/");return;}
-  if(prefs.trist_onboarding_complete&&prefs.trist_role==="provider"&&(prefs.trist_enabled_modes||[]).includes("provider")){location.replace("../provider-coming-soon/");return;}
-  draft.name=prefs.trist_display_name||user.name||"";draft.email=user.email||"";draft.country=prefs.trist_country||"";draft.city=prefs.trist_city||"";draft.phone=prefs.trist_phone||"";
+  const addingProvider=new URLSearchParams(location.search).get("mode")==="provider"&&prefs.trist_onboarding_complete&&(prefs.trist_enabled_modes||[]).includes("customer")&&!(prefs.trist_enabled_modes||[]).includes("provider");
+  if(!addingProvider&&prefs.trist_onboarding_complete&&prefs.trist_role==="customer"&&(prefs.trist_enabled_modes||[]).includes("customer")){location.replace("../marketplace/");return;}
+  if(!addingProvider&&prefs.trist_onboarding_complete&&prefs.trist_role==="provider"&&(prefs.trist_enabled_modes||[]).includes("provider")){location.replace("../provider-coming-soon/");return;}
+  draft.name=prefs.trist_display_name||user.name||"";draft.email=user.email||"";draft.country=prefs.trist_country||"";draft.city=prefs.trist_city||"";draft.phone=prefs.trist_phone||"";draft.dob=prefs.trist_date_of_birth||"";
   try{const saved=JSON.parse(localStorage.getItem(KEY)||"null");if(saved)draft={...draft,...saved,email:user.email||""};}catch(_){}
+  if(addingProvider){draft.role="provider";step=1;}
   render();
  }catch(e){root.innerHTML=heading("SECURE SIGN IN REQUIRED","Let's get you connected.","We couldn't find an active TRIST session. Sign in with Google to continue.")+'<a class="continue-button" href="../">Return to sign in →</a>';next.hidden=true;back.hidden=true;}}
  start();
