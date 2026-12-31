@@ -334,7 +334,7 @@ export default async ({ req, res, log, error }) => {
 
     if (action === "save_account_profile") {
       const dob = String(body.dateOfBirth || "");
-      const birth = /^\\d{4}-\\d{2}-\\d{2}$/.test(dob) ? new Date(dob + "T00:00:00Z") : null;
+      const birth = /^\d{4}-\d{2}-\d{2}$/.test(dob) ? new Date(dob + "T00:00:00Z") : null;
       const country = String(body.country || "").trim().slice(0, 100);
       if (!birth || Number.isNaN(birth.getTime()) || !country) return response(res, { error: "Enter a valid date of birth and country." }, 400);
       const today = new Date();
