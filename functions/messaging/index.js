@@ -1,4 +1,4 @@
-import { Client, Users, TablesDB, ID, Permission, Role, Query } from "node-appwrite";
+import { Client, Users, TablesDB, Storage, ID, Permission, Role, Query } from "node-appwrite";
 
 const DATABASE_ID = "trist_marketplace";
 const CONVERSATIONS = "conversations";
@@ -63,11 +63,12 @@ export default async ({ req, res, log, error }) => {
       .setKey(apiKey);
     const users = new Users(client);
     const db = new TablesDB(client);
+    const storage = new Storage(client);
     const body = req.bodyJson || {};
     const action = String(body.action || "");
 
     // Confirm that the injected Appwrite identity is a real project user.
-    await users.get({ userId });
+    const authenticatedUser = await users.get({ userId });
 
     // Read-only Gemini connection check. Uses synthetic text and creates no database rows.
     if (action === "gemini_healthcheck") {
@@ -82,6 +83,181 @@ export default async ({ req, res, log, error }) => {
         return response(res, { ok: false, model: check.ai_model || process.env.TRIST_GEMINI_MODEL || "gemini-3.5-flash-lite", status: check.ai_status, message: check.ai_summary, diagnostic: check.ai_flags || "" }, 502);
       }
       return response(res, { ok: true, model: check.ai_model, status: check.ai_status, riskLevel: check.ai_risk_level, summary: check.ai_summary, flags: check.ai_flags });
+    }
+
+
+    const FOUNDER_EMAIL = "opeyemirufai884@gmail.com";
+    const isFounder = String(authenticatedUser.email || "").toLowerCase() === FOUNDER_EMAIL;
+    const founderOnly = () => {
+      if (!isFounder) {
+        const e = new Error("Founder access only.");
+        e.status = 403;
+        throw e;
+      }
+    };
+    const listOwnerRows = async (tableId) => {
+      const result = await db.listRows({ databaseId: DATABASE_ID, tableId, queries: [Query.limit(500)] });
+      return result.rows || [];
+    };
+    const buildFounderAccount = async (accountUser, prefs, profile, registration, trust, accountProfile, evidenceRows) => {
+      const modes = Array.isArray(prefs.trist_enabled_modes) ? prefs.trist_enabled_modes : [];
+      const providerEnabled = !!profile || !!registration || modes.includes("provider") || !!prefs.trist_provider_enabled;
+      const customerEnabled = modes.includes("customer") || !!prefs.trist_customer_enabled || prefs.trist_role === "customer";
+      const accountType = providerEnabled && customerEnabled ? "Customer + Provider" : providerEnabled ? "Provider" : "Customer";
+      const providerType = registration?.provider_type || profile?.provider_type || "";
+      const requiredKeys = ["portfolio", "work_sample", "skill_assessment"];
+      if (providerType === "business") requiredKeys.push("business_proof");
+      if (providerType === "team") requiredKeys.push("team_authority");
+      const findEvidence = key => evidenceRows.find(x => x.requirement_key === key ||
+        (!x.requirement_key && (key === "skill_assessment" ? ["assessment", "certificate"].includes(x.evidence_type) : x.evidence_type === key)));
+      const requiredEvidence = requiredKeys.map(findEvidence).filter(Boolean);
+      const skillCount = evidenceRows.filter(x => ["portfolio", "work_sample", "assessment", "certificate"].includes(x.evidence_type)).length;
+      const complete = providerEnabled && !!registration && skillCount >= 3 && requiredKeys.every(key => !!findEvidence(key));
+      const levels = requiredEvidence.map(x => x.ai_risk_level || "unknown");
+      let risk = "pending";
+      if (levels.includes("high")) risk = "high";
+      else if (levels.includes("medium")) risk = "medium";
+      else if (complete && requiredEvidence.length === requiredKeys.length &&
+        requiredEvidence.every(x => x.ai_status === "screened" && x.ai_risk_level === "low")) risk = "low";
+      const guardianHold = !!accountProfile?.guardian_required && accountProfile.guardian_status !== "verified";
+      if (guardianHold && risk === "low") risk = "pending";
+      const flags = [];
+      if (!providerEnabled) flags.push("No provider verification is required for a customer-only account.");
+      if (providerEnabled && !registration) flags.push("Provider registration is incomplete.");
+      if (providerEnabled && skillCount < 3) flags.push("At least three skill-evidence items are required.");
+      if (providerEnabled && requiredKeys.some(key => !findEvidence(key))) flags.push("One or more account-type requirements are missing.");
+      if (guardianHold) flags.push("Guardian verification is required before approval.");
+      return {
+        user_id: accountUser.$id, name: accountUser.name || prefs.trist_display_name || "TRIST account",
+        email: accountUser.email || "", account_type: accountType, provider_type: providerType || null,
+        country: registration?.registration_country || profile?.country || accountProfile?.country || "",
+        provider_status: registration?.verification_status || "not_started",
+        identity_status: trust?.identity_status || "not_started",
+        skill_status: trust?.skill_status || "not_submitted",
+        risk_level: providerEnabled ? risk : "not_applicable",
+        risk_flags: flags,
+        guardian_status: accountProfile?.guardian_status || "not_required",
+        evidence_complete: complete,
+        evidence: evidenceRows.map(x => ({
+          id: x.$id, title: x.title, evidence_type: x.evidence_type, requirement_key: x.requirement_key || "",
+          review_status: x.review_status || "submitted", ai_status: x.ai_status || "not_run",
+          ai_risk_level: x.ai_risk_level || "unknown", ai_summary: x.ai_summary || "",
+          ai_flags: x.ai_flags || "", reference_url: x.reference_url || "", file_id: x.file_id || ""
+        })),
+        submitted_at: evidenceRows.reduce((latest, x) => !latest || x.$createdAt > latest ? x.$createdAt : latest, "")
+      };
+    };
+
+    if (action === "founder_verification_queue") {
+      founderOnly();
+      const query = [Query.limit(100), Query.orderDesc("$createdAt")];
+      if (body.cursorAfter) query.push(Query.cursorAfter(String(body.cursorAfter)));
+      const userPage = await users.list({ queries: query });
+      const [profiles, registrations, trusts, evidence, accountProfiles, audit] = await Promise.all([
+        listOwnerRows("provider_profiles"), listOwnerRows("provider_registrations"),
+        listOwnerRows("provider_trust"), listOwnerRows("skill_evidence"),
+        listOwnerRows("account_profiles"), listOwnerRows("founder_verification_actions")
+      ]);
+      const byOwner = rows => new Map(rows.map(x => [x.owner_id, x]));
+      const profileMap = byOwner(profiles), registrationMap = byOwner(registrations),
+        trustMap = byOwner(trusts), accountMap = byOwner(accountProfiles);
+      const evidenceMap = new Map();
+      for (const item of evidence) {
+        if (!evidenceMap.has(item.owner_id)) evidenceMap.set(item.owner_id, []);
+        evidenceMap.get(item.owner_id).push(item);
+      }
+      const accounts = await Promise.all((userPage.users || []).map(async accountUser => {
+        let prefs = {};
+        try { prefs = await users.getPrefs({ userId: accountUser.$id }) || {}; } catch (_) {}
+        return buildFounderAccount(accountUser, prefs, profileMap.get(accountUser.$id),
+          registrationMap.get(accountUser.$id), trustMap.get(accountUser.$id),
+          accountMap.get(accountUser.$id), evidenceMap.get(accountUser.$id) || []);
+      }));
+      // Grant the founder read access to submitted private proof files without making them public.
+      for (const account of accounts) {
+        for (const item of account.evidence) {
+          if (!item.file_id) continue;
+          try {
+            const file = await storage.getFile({ bucketId: "trist-provider-proof", fileId: item.file_id });
+            const permission = Permission.read(Role.user(userId));
+            if (!(file.$permissions || []).includes(permission)) {
+              await storage.updateFile({ bucketId: "trist-provider-proof", fileId: item.file_id,
+                permissions: [...(file.$permissions || []), permission] });
+            }
+          } catch (_) {}
+        }
+      }
+      const recentActions = (audit || []).sort((a,b) => String(b.$createdAt).localeCompare(String(a.$createdAt))).slice(0, 25);
+      return response(res, { accounts, recentActions, nextCursor: (userPage.users || []).length === 100 ? userPage.users[userPage.users.length - 1].$id : null });
+    }
+
+    if (action === "founder_approve_low_risk") {
+      founderOnly();
+      const ownerIds = [...new Set((Array.isArray(body.ownerIds) ? body.ownerIds : []).map(x => String(x)).filter(Boolean))].slice(0, 100);
+      if (!ownerIds.length) return response(res, { error: "Select at least one low-risk provider account." }, 400);
+      const approved = [], skipped = [];
+      for (const ownerId of ownerIds) {
+        const accountUser = await users.get({ userId: ownerId });
+        let prefs = {};
+        try { prefs = await users.getPrefs({ userId: ownerId }) || {}; } catch (_) {}
+        const [pr, rr, tr, ar, ev] = await Promise.all([
+          db.listRows({ databaseId: DATABASE_ID, tableId: "provider_profiles", queries: [Query.equal("owner_id", ownerId), Query.limit(1)] }),
+          db.listRows({ databaseId: DATABASE_ID, tableId: "provider_registrations", queries: [Query.equal("owner_id", ownerId), Query.limit(1)] }),
+          db.listRows({ databaseId: DATABASE_ID, tableId: "provider_trust", queries: [Query.equal("owner_id", ownerId), Query.limit(1)] }),
+          db.listRows({ databaseId: DATABASE_ID, tableId: "account_profiles", queries: [Query.equal("owner_id", ownerId), Query.limit(1)] }),
+          db.listRows({ databaseId: DATABASE_ID, tableId: "skill_evidence", queries: [Query.equal("owner_id", ownerId), Query.limit(100)] })
+        ]);
+        const account = await buildFounderAccount(accountUser, prefs, pr.rows[0], rr.rows[0], tr.rows[0], ar.rows[0], ev.rows || []);
+        if (account.risk_level !== "low" || !account.evidence_complete || account.guardian_status !== "not_required" && account.guardian_status !== "verified") {
+          skipped.push({ user_id: ownerId, reason: "Account is not currently eligible for low-risk batch approval." });
+          continue;
+        }
+        const now = new Date().toISOString();
+        for (const item of ev.rows || []) {
+          await db.updateRow({ databaseId: DATABASE_ID, tableId: "skill_evidence", rowId: item.$id, data: { review_status: "accepted" } });
+        }
+        await db.updateRow({ databaseId: DATABASE_ID, tableId: "provider_registrations", rowId: rr.rows[0].$id, data: { verification_status: "verified" } });
+        const trustData = { skill_status: "demonstrated", reviewed_at: now };
+        if (tr.rows.length) await db.updateRow({ databaseId: DATABASE_ID, tableId: "provider_trust", rowId: tr.rows[0].$id, data: trustData });
+        else await db.createRow({ databaseId: DATABASE_ID, tableId: "provider_trust", rowId: ID.unique(), data: { owner_id: ownerId, ...trustData, identity_status: "not_started", trust_badge: false, successful_projects: 0, verified_reviews: 0 }, permissions: [Permission.read(Role.user(ownerId)), Permission.update(Role.user(ownerId))] });
+        await db.createRow({ databaseId: DATABASE_ID, tableId: "founder_verification_actions", rowId: ID.unique(), data: { owner_id: ownerId, action_by: userId, action_type: "approved", note: "Low-risk batch approval. Identity status remains separate.", evidence_ids: (ev.rows || []).map(x => x.$id) } });
+        approved.push(ownerId);
+      }
+      return response(res, { approved, skipped, message: approved.length + " account(s) approved. Identity verification remains separate." });
+    }
+
+    if (action === "founder_review_account") {
+      founderOnly();
+      const ownerId = String(body.ownerId || "");
+      const decision = String(body.decision || "");
+      const note = String(body.note || "").trim().slice(0, 2000);
+      if (!ownerId || !["approved", "rejected", "correction_requested"].includes(decision)) return response(res, { error: "Choose an account and a valid review decision." }, 400);
+      if (decision !== "approved" && !note) return response(res, { error: "Add a short reason for this decision." }, 400);
+      const accountUser = await users.get({ userId: ownerId });
+      let prefs = {};
+      try { prefs = await users.getPrefs({ userId: ownerId }) || {}; } catch (_) {}
+      const [pr, rr, tr, ar, ev] = await Promise.all([
+        db.listRows({ databaseId: DATABASE_ID, tableId: "provider_profiles", queries: [Query.equal("owner_id", ownerId), Query.limit(1)] }),
+        db.listRows({ databaseId: DATABASE_ID, tableId: "provider_registrations", queries: [Query.equal("owner_id", ownerId), Query.limit(1)] }),
+        db.listRows({ databaseId: DATABASE_ID, tableId: "provider_trust", queries: [Query.equal("owner_id", ownerId), Query.limit(1)] }),
+        db.listRows({ databaseId: DATABASE_ID, tableId: "account_profiles", queries: [Query.equal("owner_id", ownerId), Query.limit(1)] }),
+        db.listRows({ databaseId: DATABASE_ID, tableId: "skill_evidence", queries: [Query.equal("owner_id", ownerId), Query.limit(100)] })
+      ]);
+      const account = await buildFounderAccount(accountUser, prefs, pr.rows[0], rr.rows[0], tr.rows[0], ar.rows[0], ev.rows || []);
+      if (!rr.rows.length || !account.evidence_complete) return response(res, { error: "This provider has incomplete registration or required evidence. Request the missing information first." }, 409);
+      if (decision === "approved" && account.guardian_status !== "not_required" && account.guardian_status !== "verified") return response(res, { error: "Guardian verification is still required. This account cannot be approved yet." }, 409);
+      if (decision === "approved") {
+        for (const item of ev.rows || []) await db.updateRow({ databaseId: DATABASE_ID, tableId: "skill_evidence", rowId: item.$id, data: { review_status: "accepted" } });
+        await db.updateRow({ databaseId: DATABASE_ID, tableId: "provider_registrations", rowId: rr.rows[0].$id, data: { verification_status: "verified" } });
+        const trustData = { skill_status: "demonstrated", reviewed_at: new Date().toISOString() };
+        if (tr.rows.length) await db.updateRow({ databaseId: DATABASE_ID, tableId: "provider_trust", rowId: tr.rows[0].$id, data: trustData });
+        else await db.createRow({ databaseId: DATABASE_ID, tableId: "provider_trust", rowId: ID.unique(), data: { owner_id: ownerId, ...trustData, identity_status: "not_started", trust_badge: false, successful_projects: 0, verified_reviews: 0 }, permissions: [Permission.read(Role.user(ownerId)), Permission.update(Role.user(ownerId))] });
+      } else {
+        for (const item of ev.rows || []) await db.updateRow({ databaseId: DATABASE_ID, tableId: "skill_evidence", rowId: item.$id, data: { review_status: "rejected" } });
+        await db.updateRow({ databaseId: DATABASE_ID, tableId: "provider_registrations", rowId: rr.rows[0].$id, data: { verification_status: decision === "rejected" ? "rejected" : "under_review" } });
+      }
+      await db.createRow({ databaseId: DATABASE_ID, tableId: "founder_verification_actions", rowId: ID.unique(), data: { owner_id: ownerId, action_by: userId, action_type: decision, note, evidence_ids: (ev.rows || []).map(x => x.$id) } });
+      return response(res, { ok: true, decision, ownerId });
     }
 
     const participantPermissions = (ids) => [
