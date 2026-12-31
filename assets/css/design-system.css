@@ -34,3 +34,100 @@ p,.muted{color:var(--trist-body)}
 .eyebrow,.text-link,.action-row .text-link{color:var(--trist-primary)}
 .avatar,.provider-avatar,.listing-provider-avatar{color:var(--trist-primary)}
 .marketplace-trust-strip,.note-panel,.verification-note{background:var(--trist-mint);border-color:#D6EDE3}
+
+
+/* Complete cross-screen rollout: public, customer, provider and shared workflows. */
+:root{
+  color-scheme:light;
+  --trist-space-page:clamp(16px,3vw,32px);
+  --trist-focus:0 0 0 3px rgba(11,107,87,.16);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{min-width:320px;background:var(--trist-page)}
+img{max-width:100%}
+a{color:var(--trist-primary)}
+:focus-visible{outline:2px solid var(--trist-primary);outline-offset:3px}
+::selection{background:#ccecdf;color:var(--trist-ink)}
+/* Shared workspace layout and panels */
+.dashboard-page,.marketplace-page,.onboard-wrap{color:var(--trist-ink)}
+.dashboard-page .dashboard-work-section,
+.dashboard-page .provider-metric-grid,
+.dashboard-page .provider-trust-panel,
+.dashboard-page .customer-search-hero,
+.page-panel,.home-card,.profile-editor,.evidence-panel,
+.chat-sidebar,.chat-main,.verification-card{
+  border-color:var(--trist-line);
+}
+.dashboard-page .dashboard-work-section,
+.dashboard-page .provider-metric-grid,
+.dashboard-page .provider-trust-panel,
+.dashboard-page .customer-dashboard-columns>.dashboard-work-section,
+.dashboard-page .customer-dashboard>.dashboard-work-section{
+  border-radius:var(--trist-radius-card);
+  box-shadow:var(--trist-shadow-card);
+}
+.dashboard-page .provider-metric-grid{overflow:hidden}
+.dashboard-page .provider-metric{border-color:var(--trist-line)}
+.dashboard-page .provider-metric strong{color:var(--trist-ink)}
+.dashboard-page .dashboard-queue-card{border-radius:12px;border-color:var(--trist-line)}
+.dashboard-page .dashboard-queue-card:hover{border-color:#b7dccc;background:#fbfefc}
+.dashboard-page .customer-search-hero{background:linear-gradient(120deg,#0b6b57,#104f43);border-radius:16px}
+.dashboard-page .customer-protection-note{background:var(--trist-mint);border-color:#d6ede3}
+/* Form controls across onboarding, settings and account screens.
+   Existing button styles are intentionally untouched. */
+input:not([type=checkbox]):not([type=radio]):not([type=file]),
+select,textarea{
+  accent-color:var(--trist-primary);
+}
+input:not([type=checkbox]):not([type=radio]):not([type=file]):focus,
+select:focus,textarea:focus{
+  border-color:#72bda8;
+  box-shadow:var(--trist-focus);
+  outline:0;
+}
+input::placeholder,textarea::placeholder{color:#91a09a}
+label{color:var(--trist-ink)}
+/* Consistent status semantics: amber is reserved for pending/protected funds. */
+.status-pending,.is-pending,.escrow-pending,.escrow-protected{
+  color:#85520a;
+  background:#fff6e5;
+  border-color:#f1d59d;
+}
+.status-success,.is-success,.status-complete{
+  color:#166534;
+  background:#eaf7ee;
+  border-color:#ccebd5;
+}
+.status-danger,.is-danger,.status-disputed{
+  color:#991b1b;
+  background:#fef0f0;
+  border-color:#f4cccc;
+}
+/* Reusable chat and project content surfaces where present. */
+.chat-list-item{border-color:var(--trist-line)}
+.chat-list-item.selected{border-color:#cce8dc}
+.chat-sidebar,.chat-main{background:var(--trist-paper)}
+.project-timeline,.project-status-card,.agreement-card,.escrow-card,
+.notification-item,.empty-state{
+  border-color:var(--trist-line);
+  border-radius:14px;
+}
+.agreement-card{background:var(--trist-mint)}
+.escrow-card{background:#fff8eb;border-color:#f1d59d}
+.empty-state{background:#fff}
+@media(max-width:760px){
+  .dashboard-page,.marketplace-page{padding-left:16px;padding-right:16px}
+  .dashboard-page{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  .marketplace-page{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  .onboard-wrap{width:min(100% - 32px,690px)}
+  .provider-dashboard .dashboard-service-grid,
+  .customer-dashboard .dashboard-service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:380px){
+  .dashboard-page,.marketplace-page{padding-left:12px;padding-right:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
