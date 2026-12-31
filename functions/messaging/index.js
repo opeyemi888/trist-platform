@@ -10,6 +10,40 @@ function response(res, data, status = 200) {
   return res.json(data, status);
 }
 
+async function assessEvidenceMetadata(evidence) {
+  const apiKey = process.env.TRIST_GEMINI_API_KEY;
+  const model = process.env.TRIST_GEMINI_MODEL || "gemini-3.5-flash-lite";
+  if (!apiKey) return {
+    ai_status: "unavailable", ai_risk_level: "unknown",
+    ai_summary: "AI screening is not configured yet. Evidence remains submitted and must not be treated as approved.",
+    ai_flags: "", ai_model: ""
+  };
+  try {
+    const prompt = [
+      "You are TRIST's evidence-completeness assistant. You do not authenticate documents, identify people, decide fraud, approve/reject providers, award badges, or make legal eligibility decisions.",
+      "Assess only whether this evidence description is relevant to its declared category and whether important explanatory information appears missing.",
+      "Return JSON only with keys risk_level (low, medium, high, unknown), summary (max 500 chars), flags (max 500 chars), next_step (human_review, request_more_information, no_obvious_issue).",
+      "A high risk level means unclear or inconsistent metadata requiring human attention, never a fraud finding. Do not infer sensitive traits.",
+      JSON.stringify({ providerType: evidence.providerType, evidenceType: evidence.evidenceType, requirementKey: evidence.requirementKey, title: evidence.title, description: evidence.description })
+    ].join("\n\n");
+    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(apiKey), {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", temperature: 0.1 } })
+    });
+    if (!response.ok) throw new Error("Gemini request failed with status " + response.status);
+    const payload = await response.json();
+    const raw = payload.candidates?.[0]?.content?.parts?.map(x => x.text || "").join("") || "";
+    const parsed = JSON.parse(raw.replace(/^\s*\x60\x60\x60(?:json)?/i, "").replace(/\x60\x60\x60\s*$/, "").trim());
+    const risk = ["low", "medium", "high", "unknown"].includes(parsed.risk_level) ? parsed.risk_level : "unknown";
+    const flags = String(parsed.flags || "").slice(0, 1400);
+    const summary = String(parsed.summary || "AI could not provide a useful summary.").slice(0, 1400);
+    const status = parsed.next_step === "no_obvious_issue" ? "screened" : "manual_review";
+    return { ai_status: status, ai_risk_level: risk, ai_summary: summary, ai_flags: flags, ai_model: model };
+  } catch (e) {
+    return { ai_status: "error", ai_risk_level: "unknown", ai_summary: "AI screening could not complete. Evidence remains submitted for review.", ai_flags: String(e.message || "AI screening error").slice(0, 500), ai_model: model };
+  }
+}
+
 export default async ({ req, res, log, error }) => {
   try {
     const userId = req.headers["x-appwrite-user-id"];
@@ -205,12 +239,14 @@ export default async ({ req, res, log, error }) => {
       if (prior && prior.review_status !== "rejected") {
         return response(res, { error: "This requirement has already been submitted and is locked." }, 409);
       }
-      const evidence = prior
+      let evidence = prior
         ? await db.updateRow({ databaseId: DATABASE_ID, tableId: "skill_evidence", rowId: prior.$id, data: evidenceData })
         : await db.createRow({ databaseId: DATABASE_ID, tableId: "skill_evidence", rowId: ID.unique(),
             data: evidenceData,
             permissions: [Permission.read(Role.user(userId)), Permission.update(Role.user(userId)), Permission.delete(Role.user(userId))] });
-      return response(res, { evidence });
+      const aiAssessment = await assessEvidenceMetadata({ providerType, evidenceType: type, requirementKey, title, description: evidenceData.description });
+      evidence = await db.updateRow({ databaseId: DATABASE_ID, tableId: "skill_evidence", rowId: evidence.$id, data: aiAssessment });
+      return response(res, { evidence, aiAssessment });
     }
 
     if (action === "submit_skill_review") {
