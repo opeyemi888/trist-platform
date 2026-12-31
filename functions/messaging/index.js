@@ -167,29 +167,29 @@ export default async ({ req, res, log, error }) => {
         if (!evidenceMap.has(item.owner_id)) evidenceMap.set(item.owner_id, []);
         evidenceMap.get(item.owner_id).push(item);
       }
-      const accounts = await Promise.all((userPage.users || []).map(async accountUser => {
-        let prefs = {};
-        try { prefs = await users.getPrefs({ userId: accountUser.$id }) || {}; } catch (_) {}
+      const accounts = (userPage.users || []).map(accountUser => {
+        const prefs = accountUser.prefs || {};
         return buildFounderAccount(accountUser, prefs, profileMap.get(accountUser.$id),
           registrationMap.get(accountUser.$id), trustMap.get(accountUser.$id),
           accountMap.get(accountUser.$id), evidenceMap.get(accountUser.$id) || []);
-      }));
-      // Grant the founder read access to submitted private proof files without making them public.
-      for (const account of accounts) {
-        for (const item of account.evidence) {
-          if (!item.file_id) continue;
-          try {
-            const file = await storage.getFile({ bucketId: "trist-provider-proof", fileId: item.file_id });
-            const permission = Permission.read(Role.user(userId));
-            if (!(file.$permissions || []).includes(permission)) {
-              await storage.updateFile({ bucketId: "trist-provider-proof", fileId: item.file_id,
-                permissions: [...(file.$permissions || []), permission] });
-            }
-          } catch (_) {}
-        }
-      }
+      });
       const recentActions = (audit || []).sort((a,b) => String(b.$createdAt).localeCompare(String(a.$createdAt))).slice(0, 25);
       return response(res, { accounts, recentActions, nextCursor: (userPage.users || []).length === 100 ? userPage.users[userPage.users.length - 1].$id : null });
+    }
+
+    if (action === "founder_grant_evidence_access") {
+      founderOnly();
+      const ownerId = String(body.ownerId || ""), evidenceId = String(body.evidenceId || "");
+      const rows = await db.listRows({ databaseId: DATABASE_ID, tableId: "skill_evidence", queries: [Query.equal("owner_id", ownerId), Query.limit(100)] });
+      const evidenceItem = (rows.rows || []).find(x => x.$id === evidenceId);
+      if (!evidenceItem || !evidenceItem.file_id) return response(res, { error: "Private proof file not found for this account." }, 404);
+      const file = await storage.getFile({ bucketId: "trist-provider-proof", fileId: evidenceItem.file_id });
+      const permission = Permission.read(Role.user(userId));
+      if (!Array.isArray(file.$permissions)) return response(res, { error: "File permissions could not be safely updated." }, 500);
+      if (!file.$permissions.includes(permission)) {
+        await storage.updateFile({ bucketId: "trist-provider-proof", fileId: evidenceItem.file_id, permissions: [...file.$permissions, permission] });
+      }
+      return response(res, { ok: true, fileId: evidenceItem.file_id });
     }
 
     if (action === "founder_approve_low_risk") {
@@ -199,8 +199,7 @@ export default async ({ req, res, log, error }) => {
       const approved = [], skipped = [];
       for (const ownerId of ownerIds) {
         const accountUser = await users.get({ userId: ownerId });
-        let prefs = {};
-        try { prefs = await users.getPrefs({ userId: ownerId }) || {}; } catch (_) {}
+        const prefs = accountUser.prefs || {};
         const [pr, rr, tr, ar, ev] = await Promise.all([
           db.listRows({ databaseId: DATABASE_ID, tableId: "provider_profiles", queries: [Query.equal("owner_id", ownerId), Query.limit(1)] }),
           db.listRows({ databaseId: DATABASE_ID, tableId: "provider_registrations", queries: [Query.equal("owner_id", ownerId), Query.limit(1)] }),
