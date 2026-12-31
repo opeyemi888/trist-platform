@@ -677,6 +677,21 @@ export default async ({ req, res, log, error }) => {
       return response(res, { proposal: finalProposal, bothAccepted });
     }
 
+
+    if (action === "projects_list") {
+      const [asCustomer, asProvider, customerProposals, providerProposals] = await Promise.all([
+        db.listRows({ databaseId: DATABASE_ID, tableId: "projects", queries: [Query.equal("customer_id", userId), Query.orderDesc("$createdAt"), Query.limit(100)] }),
+        db.listRows({ databaseId: DATABASE_ID, tableId: "projects", queries: [Query.equal("provider_id", userId), Query.orderDesc("$createdAt"), Query.limit(100)] }),
+        db.listRows({ databaseId: DATABASE_ID, tableId: "project_proposals", queries: [Query.equal("customer_id", userId), Query.orderDesc("$createdAt"), Query.limit(100)] }),
+        db.listRows({ databaseId: DATABASE_ID, tableId: "project_proposals", queries: [Query.equal("provider_id", userId), Query.orderDesc("$createdAt"), Query.limit(100)] })
+      ]);
+      const byId = new Map();
+      for (const row of [...(asCustomer.rows || []), ...(asProvider.rows || [])]) byId.set(row.$id, row);
+      const proposalById = new Map();
+      for (const row of [...(customerProposals.rows || []), ...(providerProposals.rows || [])]) proposalById.set(row.$id, row);
+      return response(res, { projects: [...byId.values()], proposals: [...proposalById.values()] });
+    }
+
     if (action === "list") {
       const result = await db.listRows({
         databaseId: DATABASE_ID,
