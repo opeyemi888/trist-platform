@@ -186,8 +186,13 @@ export default async ({ req, res, log, error }) => {
       const regs = await db.listRows({ databaseId: DATABASE_ID, tableId: "provider_registrations", queries: [Query.equal("owner_id", userId), Query.limit(1)] });
       const providerType = regs.rows[0]?.provider_type;
       if (!providerType || !rule.providers.includes(providerType)) return response(res, { error: "This requirement does not apply to your provider account." }, 403);
-      const existing = await db.listRows({ databaseId: DATABASE_ID, tableId: "skill_evidence", queries: [Query.equal("owner_id", userId), Query.equal("requirement_key", requirementKey), Query.limit(1)] });
-      if (existing.rows.length) return response(res, { error: "This requirement has already been submitted and is locked." }, 409);
+      const existing = await db.listRows({ databaseId: DATABASE_ID, tableId: "skill_evidence", queries: [Query.equal("owner_id", userId), Query.limit(100)] });
+      const legacyTypes = requirementKey === "skill_assessment" ? ["assessment", "certificate"] : [type];
+      const alreadySubmitted = (existing.rows || []).some((item) =>
+        item.requirement_key === requirementKey ||
+        (!item.requirement_key && legacyTypes.includes(item.evidence_type))
+      );
+      if (alreadySubmitted) return response(res, { error: "This requirement has already been submitted and is locked." }, 409);
       const evidence = await db.createRow({ databaseId: DATABASE_ID, tableId: "skill_evidence", rowId: ID.unique(),
         data: { owner_id: userId, evidence_type: type, requirement_key: requirementKey, file_id: fileId || null, title, description: String(body.description || "").trim().slice(0, 3000), reference_url: referenceUrl || null, review_status: "submitted" },
         permissions: [Permission.read(Role.user(userId)), Permission.update(Role.user(userId)), Permission.delete(Role.user(userId))] });
