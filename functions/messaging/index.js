@@ -188,14 +188,19 @@ export default async ({ req, res, log, error }) => {
       if (!providerType || !rule.providers.includes(providerType)) return response(res, { error: "This requirement does not apply to your provider account." }, 403);
       const existing = await db.listRows({ databaseId: DATABASE_ID, tableId: "skill_evidence", queries: [Query.equal("owner_id", userId), Query.limit(100)] });
       const legacyTypes = requirementKey === "skill_assessment" ? ["assessment", "certificate"] : [type];
-      const alreadySubmitted = (existing.rows || []).some((item) =>
+      const prior = (existing.rows || []).find((item) =>
         item.requirement_key === requirementKey ||
         (!item.requirement_key && legacyTypes.includes(item.evidence_type))
       );
-      if (alreadySubmitted) return response(res, { error: "This requirement has already been submitted and is locked." }, 409);
-      const evidence = await db.createRow({ databaseId: DATABASE_ID, tableId: "skill_evidence", rowId: ID.unique(),
-        data: { owner_id: userId, evidence_type: type, requirement_key: requirementKey, file_id: fileId || null, title, description: String(body.description || "").trim().slice(0, 3000), reference_url: referenceUrl || null, review_status: "submitted" },
-        permissions: [Permission.read(Role.user(userId)), Permission.update(Role.user(userId)), Permission.delete(Role.user(userId))] });
+      const evidenceData = { owner_id: userId, evidence_type: type, requirement_key: requirementKey, file_id: fileId || null, title, description: String(body.description || "").trim().slice(0, 3000), reference_url: referenceUrl || null, review_status: "submitted" };
+      if (prior && prior.review_status !== "rejected") {
+        return response(res, { error: "This requirement has already been submitted and is locked." }, 409);
+      }
+      const evidence = prior
+        ? await db.updateRow({ databaseId: DATABASE_ID, tableId: "skill_evidence", rowId: prior.$id, data: evidenceData })
+        : await db.createRow({ databaseId: DATABASE_ID, tableId: "skill_evidence", rowId: ID.unique(),
+            data: evidenceData,
+            permissions: [Permission.read(Role.user(userId)), Permission.update(Role.user(userId)), Permission.delete(Role.user(userId))] });
       return response(res, { evidence });
     }
 
