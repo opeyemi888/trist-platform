@@ -178,15 +178,16 @@ export default async ({ req, res, log, error }) => {
     if (action === "update_profile") {
       const rows = await db.listRows({ databaseId: DATABASE_ID, tableId: PROFILES, queries: [Query.equal("owner_id", userId), Query.limit(1)] });
       if (!rows.rows.length) return response(res, { error: "Provider profile not found." }, 404);
+      const current = rows.rows[0];
       const data = {
-        display_name: String(body.displayName || "").trim().slice(0, 120),
-        country: String(body.country || "").trim().slice(0, 100),
-        city: String(body.city || "").trim().slice(0, 100),
-        headline: String(body.headline || "").trim().slice(0, 180),
-        bio: String(body.bio || "").trim().slice(0, 3000),
-        skills: Array.isArray(body.skills) ? body.skills.map(x => String(x).trim().slice(0, 80)).filter(Boolean).slice(0, 20) : [],
-        avatar_file_id: String(body.avatarFileId || rows.rows[0].avatar_file_id || "").trim().slice(0, 64) || null,
-        published: body.profileVisibility == null ? rows.rows[0].published !== false : body.profileVisibility !== "hidden"
+        display_name: body.displayName == null ? current.display_name : String(body.displayName).trim().slice(0, 120),
+        country: body.country == null ? current.country : String(body.country).trim().slice(0, 100),
+        city: body.city == null ? current.city : String(body.city).trim().slice(0, 100),
+        headline: body.headline == null ? current.headline : String(body.headline).trim().slice(0, 180),
+        bio: body.bio == null ? current.bio : String(body.bio).trim().slice(0, 3000),
+        skills: body.skills == null ? (current.skills || []) : (Array.isArray(body.skills) ? body.skills.map(x => String(x).trim().slice(0, 80)).filter(Boolean).slice(0, 20) : (current.skills || [])),
+        avatar_file_id: body.avatarFileId == null ? (current.avatar_file_id || null) : (String(body.avatarFileId || "").trim().slice(0, 64) || null),
+        published: body.profileVisibility == null ? current.published !== false : body.profileVisibility !== "hidden"
       };
       if (!data.display_name || !data.country) return response(res, { error: "Public name and country are required." }, 400);
       const profile = await db.updateRow({ databaseId: DATABASE_ID, tableId: PROFILES, rowId: rows.rows[0].$id, data });
