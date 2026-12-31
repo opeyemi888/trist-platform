@@ -650,7 +650,7 @@ export default async ({ req, res, log, error }) => {
         paymentSchedule: String(t.paymentSchedule || "").trim().slice(0, 1500),
         missingFields: [], noFixedRevisionRounds: true
       };
-      if (!terms.title || !terms.scope || !Number.isFinite(terms.totalAmount) || terms.totalAmount <= 0 || !terms.currency || !terms.paymentMode || !Number.isFinite(terms.initialPaymentAmount) || terms.initialPaymentAmount <= 0 || terms.initialPaymentAmount > terms.totalAmount || (terms.paymentMode === "full" && terms.initialPaymentAmount !== terms.totalAmount)) {
+      if (!terms.title || !terms.scope || !Number.isFinite(terms.totalAmount) || terms.totalAmount <= 0 || !terms.currency || !terms.paymentMode || !Number.isFinite(terms.initialPaymentAmount) || terms.initialPaymentAmount <= 0 || terms.initialPaymentAmount > terms.totalAmount || (terms.paymentMode === "full" && terms.initialPaymentAmount !== terms.totalAmount) || (terms.paymentMode === "part" && (terms.initialPaymentAmount >= terms.totalAmount || !terms.paymentSchedule))) {
         return response(res, { error: "Complete the title, scope, total price, currency and valid full or initial part-payment amount." }, 400);
       }
       const updated = await db.updateRow({ databaseId: DATABASE_ID, tableId: "project_proposals", rowId: proposal.$id, data: { version: Number(proposal.version || 1) + 1, title: terms.title, terms_json: JSON.stringify(terms), status: "awaiting_acceptance", customer_accepted_version: null, provider_accepted_version: null, ai_summary: "Terms edited by a participant. Both parties must accept this new version." } });
@@ -667,7 +667,7 @@ export default async ({ req, res, log, error }) => {
       if (Number(body.version) !== version) return response(res, { error: "This proposal changed. Review the latest version before accepting." }, 409);
       let terms = {};
       try { terms = JSON.parse(proposal.terms_json || "{}"); } catch (_) {}
-      if (!terms.title || !terms.scope || !Number.isFinite(terms.totalAmount) || terms.totalAmount <= 0 || !terms.currency || !["full", "part"].includes(terms.paymentMode) || !Number.isFinite(terms.initialPaymentAmount) || terms.initialPaymentAmount <= 0 || terms.initialPaymentAmount > terms.totalAmount || (terms.paymentMode === "full" && terms.initialPaymentAmount !== terms.totalAmount)) {
+      if (!terms.title || !terms.scope || !Number.isFinite(terms.totalAmount) || terms.totalAmount <= 0 || !terms.currency || !["full", "part"].includes(terms.paymentMode) || !Number.isFinite(terms.initialPaymentAmount) || terms.initialPaymentAmount <= 0 || terms.initialPaymentAmount > terms.totalAmount || (terms.paymentMode === "full" && terms.initialPaymentAmount !== terms.totalAmount) || (terms.paymentMode === "part" && (terms.initialPaymentAmount >= terms.totalAmount || !terms.paymentSchedule))) {
         return response(res, { error: "The proposal is incomplete. Both parties must have clear scope, price, currency and payment terms before acceptance." }, 400);
       }
       const data = userId === proposal.customer_id ? { customer_accepted_version: version } : { provider_accepted_version: version };
