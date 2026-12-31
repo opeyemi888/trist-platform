@@ -202,3 +202,39 @@ h1,h2,h3{font-family:Inter,"DM Sans",sans-serif;color:var(--trist-ink);letter-sp
  .chat-thread-head{top:0}
  .page-panel{padding:15px}
 }
+
+/* Meta reference details added to the existing live data views */
+.active-project-card{margin:14px 0;padding:15px;border:1px solid var(--trist-line);border-radius:16px;background:#fff;box-shadow:var(--trist-shadow)}
+.active-project-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;color:#D29A36;font-size:9px;font-weight:800;letter-spacing:.12em}
+.project-status-pill{padding:5px 9px;border-radius:20px;background:#DDF4E9;color:#287C59;letter-spacing:0}
+.featured-project-title{display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:14px}
+.featured-project-title span{color:#348A66;font-size:10px;font-weight:700}
+.featured-project-amount{margin:10px 0;padding:11px;border-radius:10px;background:#FFF4DD;color:#634A1C;font-size:13px;font-weight:800}
+.featured-project-amount small{display:block;margin-top:3px;font-size:9px;font-weight:600;color:#8C7549}
+.featured-project-steps{display:flex;align-items:center;gap:5px;margin:12px 0}
+.featured-project-steps span{display:grid;place-items:center;width:24px;height:24px;flex:none;border:1px solid #D9E1DD;border-radius:50%;font-size:10px;color:#8A9891}
+.featured-project-steps span.done,.featured-project-steps span.current{background:var(--trist-green);border-color:var(--trist-green);color:#fff}
+.featured-project-steps i{height:2px;flex:1;background:#D9E1DD}
+.featured-project-steps small{display:block;position:absolute;transform:translateY(20px);font-size:8px;color:var(--trist-muted);font-weight:600;white-space:nowrap}
+.featured-project-open{display:block;text-align:center;text-decoration:none;padding:12px;margin-top:16px}
+.featured-project-empty{font-size:11px;line-height:1.5;color:var(--trist-muted)}
+.top-provider-strip{display:flex;justify-content:space-between;gap:12px;overflow:auto;padding:4px 0}
+.top-provider-item{display:flex;min-width:72px;flex-direction:column;align-items:center;text-align:center;gap:4px;font-size:10px}
+.top-provider-avatar{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#DCEFE5,#C9E4D7);color:var(--trist-green);font-weight:800}
+.top-provider-item small{color:var(--trist-muted);font-size:9px}
+.top-provider-item em{font-size:8px;font-style:normal;color:#16865F}
+.messages-search{display:flex;align-items:center;gap:10px;height:46px;margin:14px 0;padding:0 14px;border:1px solid var(--trist-line);border-radius:13px;background:#fff;box-shadow:var(--trist-shadow)}
+.messages-search span{font-size:22px;color:var(--trist-green)}
+.messages-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;font-size:12px}
+.messages-filter-tabs,.project-filter-tabs{display:flex;gap:8px;overflow:auto;padding:2px 0 13px;scrollbar-width:none}
+.messages-filter-tabs button,.project-filter-tabs button{flex:none;min-height:36px;padding:0 15px;border:1px solid var(--trist-line);border-radius:20px;background:#fff;color:var(--trist-ink);font-size:10px;font-weight:700}
+.messages-filter-tabs button.is-active,.project-filter-tabs button.is-active{background:var(--trist-green);border-color:var(--trist-green);color:#fff}
+.chat-list-item{position:relative;padding-left:68px}
+.chat-list-item:before{content:"";position:absolute;left:14px;top:50%;width:42px;height:42px;transform:translateY(-50%);border-radius:50%;background:linear-gradient(135deg,#EAF7F2,#CDE7DA);border:1px solid #D6E8DE}
+.chat-list-item:after{content:"";position:absolute;left:27px;top:50%;width:16px;height:16px;transform:translateY(-50%);border-radius:50%;border:2px solid #fff;background:#9AC8B2}
+.project-summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:16px 0 13px}
+.project-summary-card{display:flex;min-height:76px;flex-direction:column;justify-content:center;gap:4px;padding:12px;border:1px solid var(--trist-line);border-radius:13px;background:#fff;box-shadow:var(--trist-shadow)}
+.project-summary-card strong{font-size:18px;font-weight:800;color:var(--trist-ink)}
+.project-summary-card span{font-size:9px;color:var(--trist-muted)}
+#trist-projects-list>.page-panel:before{content:"PROJECT COVER IMAGE PLACEHOLDER";display:grid;place-items:center;min-height:105px;margin-bottom:12px;border:1px dashed #C6D9D0;border-radius:11px;background:linear-gradient(135deg,#EAF7F2,#F4F7F5);color:#7A9388;font-size:9px;font-weight:800;letter-spacing:.08em}
+@media(max-width:420px){.project-summary-grid{gap:6px}.project-summary-card{padding:9px}.project-summary-card strong{font-size:16px}.featured-project-steps small{font-size:7px}}
