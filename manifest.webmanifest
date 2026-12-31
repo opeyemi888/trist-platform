@@ -1,0 +1,36 @@
+{
+  "id": "/trist-platform/",
+  "name": "TRIST — Trust every transaction",
+  "short_name": "TRIST",
+  "description": "Discover, hire and work with trusted digital-service professionals.",
+  "start_url": "/trist-platform/",
+  "scope": "/trist-platform/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#F7F9F8",
+  "theme_color": "#0B6B57",
+  "categories": ["business", "productivity"],
+  "icons": [
+    {
+      "src": "/trist-platform/assets/trist-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Explore services",
+      "short_name": "Explore",
+      "url": "/trist-platform/marketplace/",
+      "icons": [{"src": "/trist-platform/assets/trist-mark.svg", "sizes": "any", "type": "image/svg+xml"}]
+    },
+    {
+      "name": "Provider workspace",
+      "short_name": "Provider",
+      "url": "/trist-platform/provider-coming-soon/",
+      "icons": [{"src": "/trist-platform/assets/trist-mark.svg", "sizes": "any", "type": "image/svg+xml"}]
+    }
+  ]
+}
