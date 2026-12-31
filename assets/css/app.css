@@ -235,3 +235,13 @@ textarea{width:100%;font:inherit;color:var(--ink);background:#fff;line-height:1.
 @media(max-width:900px){.provider-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.provider-hero,.customer-welcome{align-items:flex-start;flex-direction:column}.provider-hero>.primary-btn{width:100%;justify-content:center}.dashboard-queue-grid{grid-template-columns:1fr}.customer-dashboard-columns{grid-template-columns:1fr;gap:4px}.customer-search-hero{padding:22px 18px}.customer-search{flex-wrap:wrap}.customer-search button{width:100%}.customer-search input{min-width:0}.dashboard-service-cover{height:90px}}
 @media(max-width:390px){.provider-metric-grid{gap:8px}.provider-metric{padding:13px}.provider-metric strong{font-size:24px}.dashboard-project-row{padding:11px}.project-state{font-size:9px}}
+
+.marketplace-service-card{display:flex;flex-direction:column;min-height:100%}
+.marketplace-service-card .dashboard-service-cover{height:132px;flex:none}
+.marketplace-service-card .dashboard-service-copy{height:100%;align-content:start}
+.marketplace-service-description{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;line-height:1.5;min-height:45px}
+.marketplace-service-price{font-size:10px!important;font-weight:800;color:#142b4a!important}
+.marketplace-service-card .public-provider-identity{margin:4px 0}
+.marketplace-service-card .public-provider-avatar{width:34px;height:34px}
+.marketplace-service-card .secondary-btn{width:100%;justify-content:center;margin-top:auto}
+@media(max-width:520px){.marketplace-service-card .dashboard-service-cover{height:94px}.marketplace-service-card .dashboard-service-copy{padding:10px}.marketplace-service-description{font-size:10px}}
