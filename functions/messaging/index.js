@@ -167,11 +167,29 @@ export default async ({ req, res, log, error }) => {
     }
 
     if (action === "submit_evidence") {
-      const allowed = ["portfolio", "work_sample", "assessment", "certificate", "business_proof", "team_authority"];
-      const type = String(body.evidenceType || ""), title = String(body.title || "").trim().slice(0, 160);
-      if (!allowed.includes(type) || !title) return response(res, { error: "Choose an evidence type and enter a title." }, 400);
+      const requirementKey = String(body.requirementKey || "");
+      const requirements = {
+        portfolio: { types: ["portfolio"], providers: ["individual", "business", "team"], skill: true },
+        work_sample: { types: ["work_sample"], providers: ["individual", "business", "team"], skill: true },
+        skill_assessment: { types: ["assessment", "certificate"], providers: ["individual", "business", "team"], skill: true },
+        business_proof: { types: ["business_proof"], providers: ["business"], skill: false },
+        team_authority: { types: ["team_authority"], providers: ["team"], skill: false }
+      };
+      const rule = requirements[requirementKey];
+      const title = String(body.title || "").trim().slice(0, 160);
+      const type = String(body.evidenceType || "");
+      const referenceUrl = String(body.referenceUrl || "").trim().slice(0, 2048);
+      const fileId = String(body.fileId || "").trim().slice(0, 64);
+      if (!rule || !rule.types.includes(type) || !title || (!fileId && !referenceUrl)) {
+        return response(res, { error: "Complete this requirement with a title and an uploaded file or link." }, 400);
+      }
+      const regs = await db.listRows({ databaseId: DATABASE_ID, tableId: "provider_registrations", queries: [Query.equal("owner_id", userId), Query.limit(1)] });
+      const providerType = regs.rows[0]?.provider_type;
+      if (!providerType || !rule.providers.includes(providerType)) return response(res, { error: "This requirement does not apply to your provider account." }, 403);
+      const existing = await db.listRows({ databaseId: DATABASE_ID, tableId: "skill_evidence", queries: [Query.equal("owner_id", userId), Query.equal("requirement_key", requirementKey), Query.limit(1)] });
+      if (existing.rows.length) return response(res, { error: "This requirement has already been submitted and is locked." }, 409);
       const evidence = await db.createRow({ databaseId: DATABASE_ID, tableId: "skill_evidence", rowId: ID.unique(),
-        data: { owner_id: userId, evidence_type: type, title, description: String(body.description || "").trim().slice(0, 3000), reference_url: String(body.referenceUrl || "").trim().slice(0, 2048) || null, review_status: "submitted" },
+        data: { owner_id: userId, evidence_type: type, requirement_key: requirementKey, file_id: fileId || null, title, description: String(body.description || "").trim().slice(0, 3000), reference_url: referenceUrl || null, review_status: "submitted" },
         permissions: [Permission.read(Role.user(userId)), Permission.update(Role.user(userId)), Permission.delete(Role.user(userId))] });
       return response(res, { evidence });
     }
