@@ -69,6 +69,21 @@ export default async ({ req, res, log, error }) => {
     // Confirm that the injected Appwrite identity is a real project user.
     await users.get({ userId });
 
+    // Read-only Gemini connection check. Uses synthetic text and creates no database rows.
+    if (action === "gemini_healthcheck") {
+      const check = await assessEvidenceMetadata({
+        providerType: "individual",
+        evidenceType: "portfolio",
+        requirementKey: "portfolio",
+        title: "TRIST Gemini connection test",
+        description: "Synthetic test only. A freelancer portfolio should show relevant work samples, clear descriptions of the freelancer's role, and examples that demonstrate the advertised skill."
+      });
+      if (check.ai_status === "unavailable" || check.ai_status === "error") {
+        return response(res, { ok: false, model: check.ai_model || process.env.TRIST_GEMINI_MODEL || "gemini-3.5-flash-lite", status: check.ai_status, message: check.ai_summary, diagnostic: check.ai_flags || "" }, 502);
+      }
+      return response(res, { ok: true, model: check.ai_model, status: check.ai_status, riskLevel: check.ai_risk_level, summary: check.ai_summary, flags: check.ai_flags });
+    }
+
     const participantPermissions = (ids) => [
       ...new Set(ids)
     ].flatMap((id) => [Permission.read(Role.user(id))]);
