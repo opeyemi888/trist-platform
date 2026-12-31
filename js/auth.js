@@ -1,5 +1,5 @@
 (() => {
- const PROJECT_ID="6b35a29900214c6c13eb",ENDPOINT="https://fra.cloud.appwrite.io/v1",button=document.getElementById("google-sign-in"),status=document.getElementById("auth-status"),intro=document.getElementById("brand-intro"),SESSION_KEY="trist_session_last_activity_v1",IDLE_LIMIT=10000;
+ const PROJECT_ID="6b35a29900214c6c13eb",ENDPOINT="https://fra.cloud.appwrite.io/v1",button=document.getElementById("google-sign-in"),status=document.getElementById("auth-status"),intro=document.getElementById("brand-intro"),SESSION_KEY="trist_session_last_activity_v1",IDLE_LIMIT=600000;
  const client=()=>new window.Appwrite.Client().setEndpoint(ENDPOINT).setProject(PROJECT_ID);
  const touch=()=>{try{sessionStorage.setItem(SESSION_KEY,String(Date.now()));}catch(_){}};
  const alive=()=>{try{const t=Number(sessionStorage.getItem(SESSION_KEY)||0);return !!t&&Date.now()-t<IDLE_LIMIT;}catch(_){return false;}};
