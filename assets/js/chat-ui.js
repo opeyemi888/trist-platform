@@ -68,6 +68,8 @@ function ensureChatControls(root){
 }
 function enhance(root){
  root.classList.add("trist-reference-messaging");
+ const heading=root.querySelector(".chat-page-heading");
+ if(heading&&!heading.querySelector(".chat-new-message")){const btn=document.createElement("button");btn.type="button";btn.className="chat-new-message";btn.disabled=true;btn.textContent="+ New message";btn.title="New conversation flow will be connected later";heading.appendChild(btn);}
  const list=root.querySelector("#trist-chat-list");
  if(list){
   ensureDemoCard(root);
