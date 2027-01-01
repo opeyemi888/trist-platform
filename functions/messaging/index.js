@@ -697,6 +697,18 @@ export default async ({ req, res, log, error }) => {
       return response(res, { projects: [...byId.values()], proposals: [...proposalById.values()] });
     }
 
+    if (action === "presence_ping") {
+      const currentPrefs = authenticatedUser.prefs || {};
+      await users.updatePrefs({
+        userId,
+        prefs: {
+          ...currentPrefs,
+          trist_presence_last_seen_at: new Date().toISOString()
+        }
+      });
+      return response(res, { ok: true });
+    }
+
     if (action === "list") {
       const result = await db.listRows({
         databaseId: DATABASE_ID,
@@ -730,11 +742,16 @@ export default async ({ req, res, log, error }) => {
           peerUser = await users.get({ userId: peerId });
         } catch (_) {}
         const prefs = peerUser?.prefs || {};
+        const lastSeen = Date.parse(prefs.trist_presence_last_seen_at || "");
+        const ageMs = Date.now() - lastSeen;
+        const peerIsOnline = Number.isFinite(lastSeen) && ageMs >= 0 && ageMs <= 65000;
         return {
           ...row,
           peer_name: providerProfile?.display_name ||
             prefs.trist_display_name || peerUser?.name || "",
-          peer_avatar_file_id: providerProfile?.avatar_file_id || null
+          peer_avatar_file_id: providerProfile?.avatar_file_id ||
+            prefs.trist_avatar_file_id || null,
+          peer_is_online: peerIsOnline
         };
       }));
       return response(res, { conversations: enriched });
