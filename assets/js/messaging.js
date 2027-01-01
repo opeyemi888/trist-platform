@@ -48,7 +48,7 @@ async function mount(root,client,user){
  const search=root.querySelector("#messages-inbox-search");
  const focusSearch=root.querySelector("[data-focus-search]");
  const filterButtons=[...root.querySelectorAll("[data-filter]")];
- let realConversations=[],demoVisible=[],activeFilter="all",profileByOwner=new Map(),messageByConversation=new Map(),activityByConversation=new Map(),proposalByConversation=new Map(),projectByConversation=new Map();
+ let realConversations=[],demoVisible=[],activeFilter="all",profileByOwner=new Map(),messageByConversation=new Map(),activityByConversation=new Map(),proposalByConversation=new Map(),projectByConversation=new Map(),unreadTrackingInitialized=false;
  const dateLabel=value=>{
   if(!value)return"";
   const date=new Date(value);if(Number.isNaN(date.getTime()))return"";
@@ -145,6 +145,17 @@ async function mount(root,client,user){
   try{
    const result=await call(client,"list");
    const returned=result.conversations||[];
+   if(!unreadTrackingInitialized){
+    unreadTrackingInitialized=true;
+    try{
+     const account=new Appwrite.Account(client),prefs=await account.getPrefs();
+     if(!prefs.trist_unread_tracking_started_at){
+      const baseline=new Date().toISOString(),readMap={...(prefs.trist_chat_read_at||{})};
+      for(const conversation of returned)if(conversation.$id&&!readMap[conversation.$id])readMap[conversation.$id]=baseline;
+      await account.updatePrefs({...prefs,trist_chat_read_at:readMap,trist_unread_tracking_started_at:baseline});
+     }
+    }catch(_){}
+   }
    const seenIds=new Set();
    realConversations=returned.filter(c=>Array.isArray(c.participant_ids)&&c.participant_ids.includes(user.$id)&&c.$id&&!seenIds.has(c.$id)&&seenIds.add(c.$id));
    demoVisible=realConversations.length?[]:demoItems.filter(item=>!readDismissed().includes(item.id));
