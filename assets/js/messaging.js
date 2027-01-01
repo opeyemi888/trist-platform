@@ -95,12 +95,12 @@ async function mount(root,client,user){
   const time=demo?c.time:dateLabel(activity?.$createdAt||message?.$createdAt||c.$updatedAt||c.$createdAt);
   const unreadCount=demo?Number(c.unread||0):Number(c.unread_count??c.unreadCount??0);
   const unread=demo?unreadCount>0:isUnread(c);
-  const name=demo?c.name:(c.name||c.peer_name||c.other_participant_name||"Name unavailable");
+  const name=demo?c.name:(c.peer_name||c.other_participant_name||c.name||"Name unavailable");
   const peerId=(c.participant_ids||[]).find(id=>id!==user.$id);
   const peerProfile=profileByOwner.get(peerId)||{};
   const avatar=demo
    ?'<span class="messages-avatar"><img src="'+esc(c.avatar)+'" alt="'+esc(c.name)+' demo profile" loading="eager" referrerpolicy="no-referrer">'+'</span>'
-   :avatarMarkup(name,c.is_online===true||c.peer_is_online===true,peerProfile.avatar_url,c.peer_avatar_file_id||peerProfile.avatar_file_id);
+   :avatarMarkup(name,c.is_online===true||c.peer_is_online===true,null,c.peer_avatar_file_id);
   const status=demo?c.status:statusFor(c);
   const unreadBadge=unreadCount>0?'<span class="messages-unread-badge">'+esc(unreadCount>99?"99+":unreadCount)+'</span>':(unread?'<i class="messages-unread-dot" aria-label="Unread"></i>':"");
   const content=
