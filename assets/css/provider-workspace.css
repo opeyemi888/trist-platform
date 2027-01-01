@@ -67,3 +67,10 @@
 .provider-shell .verify-status{border-radius:30px}
 @media(max-width:900px){.provider-shell .provider-dashboard{grid-template-columns:1fr}.provider-shell .provider-dashboard>.dashboard-work-section:nth-of-type(n){grid-column:1}.provider-shell .provider-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.provider-shell .content{padding:22px 15px 105px}.provider-shell .provider-hero{padding:19px;gap:15px}.provider-shell .provider-hero>.primary-btn{width:100%;justify-content:center}.provider-shell .provider-metric-grid{gap:9px}.provider-shell .provider-metric{padding:14px}.provider-shell .provider-metric strong{font-size:25px}.provider-shell .provider-dashboard>.dashboard-work-section{padding:15px}.provider-shell .dashboard-queue-grid{grid-template-columns:1fr}.provider-shell .provider-dashboard .dashboard-service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.provider-shell .page-panel{padding:16px}.provider-shell .account-menu{grid-template-columns:1fr}.provider-shell .topbar{padding:0 12px}.provider-shell .logo-img{width:96px}.provider-shell .top-actions{gap:7px}.provider-shell .topbar-icon-link{width:35px;height:35px}}
+
+/* Provider service covers use the provider's real uploaded image when available. */
+.provider-shell .provider-dashboard .dashboard-service-cover{position:relative;overflow:hidden;aspect-ratio:4/3;height:auto;padding:0;background:#edf4f0}
+.provider-shell .provider-dashboard .dashboard-service-cover>img{display:block;width:100%;height:100%;object-fit:cover}
+.provider-shell .provider-dashboard .dashboard-service-no-cover{display:flex;width:100%;height:100%;min-height:150px;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:14px;background:linear-gradient(145deg,#edf6f1,#e1ebe5);color:#315b4c;text-align:center}
+.provider-shell .provider-dashboard .dashboard-service-no-cover span{font-size:14px;font-weight:700}
+.provider-shell .provider-dashboard .dashboard-service-no-cover small{font-size:11px;color:#74847b}
