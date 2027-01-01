@@ -350,3 +350,9 @@ h1,h2,h3{font-family:Inter,"DM Sans",sans-serif;color:var(--trist-ink);letter-sp
 .public-provider-avatar{opacity:1}
 .profile-photo-preview img{display:block;width:100%;height:100%;object-fit:cover;opacity:1}
 .marketplace-square-cover>img{opacity:1}
+
+/* Project and chat reference fidelity without fabricated imagery. */
+#trist-projects-list>.page-panel:before{content:"Project image not provided";border:1px solid var(--trist-line);background:#F7F9F8;color:#788A81;font-weight:600;letter-spacing:0}
+.project-detail-cover{background:#F7F9F8;border-bottom:1px solid var(--trist-line);color:#788A81;font-weight:600;letter-spacing:0}
+.delivery-preview-placeholder{background:#F7F9F8;border-style:solid;border-color:var(--trist-line);color:#788A81;font-weight:600;letter-spacing:0}
+.chat-list-item:before,.chat-list-item:after{display:none}
