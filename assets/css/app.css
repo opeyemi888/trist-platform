@@ -251,3 +251,42 @@ textarea{width:100%;font:inherit;color:var(--ink);background:#fff;line-height:1.
 .topbar-icon-link:hover{border-color:#b9dacf;color:#087866}
 .topbar-mode-switch{min-height:37px;padding:0 13px;border:1px solid #d8e8e1;border-radius:11px;background:#eff8f4;color:#087866;font-size:11px;font-weight:800;cursor:pointer}
 @media(max-width:520px){.top-actions{gap:6px}.topbar-icon-link{width:34px;height:34px}.topbar-mode-switch{min-height:34px;padding:0 10px}}
+
+
+/* TRIST shared chat experience — inbox on mobile, full-screen conversation on selection */
+.chat-page-heading{display:flex;justify-content:space-between;align-items:end;margin-bottom:18px}
+.trist-chat-inbox{display:grid;grid-template-columns:minmax(280px,360px) minmax(0,1fr);gap:0;min-height:650px;background:#fff;border:1px solid #e6eeea;border-radius:20px;overflow:hidden;box-shadow:0 12px 36px rgba(16,32,27,.05)}
+.trist-chat-inbox .chat-sidebar{border:0;border-right:1px solid #e9efec;border-radius:0;padding:0;background:#fff}
+.chat-inbox-heading{padding:20px 20px 14px;border-bottom:1px solid #edf2ef}.chat-inbox-heading h2{margin:0 0 4px;font-size:19px}.chat-inbox-heading span{font-size:12px;color:#718079}
+.trist-chat-inbox .chat-list{display:flex;flex-direction:column;gap:0;max-height:560px;overflow:auto}
+.trist-chat-inbox .chat-list-item{display:flex;align-items:center;gap:12px;border:0;border-bottom:1px solid #f0f3f1;border-radius:0;padding:15px 18px;background:#fff;min-height:78px}
+.trist-chat-inbox .chat-list-item:hover,.trist-chat-inbox .chat-list-item.selected{background:#f0f8f4;border:0}
+.chat-list-avatar,.chat-contact-avatar{width:44px;height:44px;flex:0 0 44px;border-radius:50%;display:grid;place-items:center;background:#e6f4ed;color:#0b6b57;font-weight:800;font-size:16px}
+.chat-list-copy{min-width:0;display:flex;flex-direction:column;gap:5px}.chat-list-copy b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chat-list-copy small{font-size:11px;color:#7b8983}
+.trist-chat-inbox .chat-main{border:0;border-radius:0;padding:0;min-height:650px;background:#f7faf8}
+.trist-chat-inbox .chat-thread{height:100%;min-height:650px;display:flex}
+.trist-chat-inbox .chat-thread-head{display:flex;flex-direction:row;align-items:center;gap:12px;padding:14px 20px;background:#fff;border-bottom:1px solid #e8efeb}
+.chat-contact-copy{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}.chat-contact-copy b{font-size:15px}.chat-contact-copy span{font-size:12px;color:#718079}
+.chat-back-button{display:none;border:0;background:transparent;color:#0b6b57;font-size:30px;line-height:1;padding:0 5px}
+.trist-chat-inbox .message-list{max-height:none;flex:1;min-height:250px;padding:22px clamp(14px,4vw,42px);gap:12px;background-color:#f5f8f6;background-image:radial-gradient(#dfe9e3 .7px,transparent .7px);background-size:18px 18px}
+.trist-chat-inbox .message-bubble{max-width:min(78%,560px);padding:11px 14px;border-radius:16px;box-shadow:0 1px 2px rgba(16,32,27,.06);background:#fff}
+.trist-chat-inbox .message-bubble.mine{background:#dff5e8;border-bottom-right-radius:5px}.trist-chat-inbox .message-bubble.theirs{border-bottom-left-radius:5px}
+.trist-chat-inbox .message-bubble time{font-size:10px;color:#718079;text-align:right}
+.trist-chat-inbox .message-composer{padding:13px 16px;background:#fff;border-top:1px solid #e8efeb;align-items:center}
+.trist-chat-inbox .message-composer textarea{border:1px solid #e1eae5;border-radius:22px;background:#f7faf8;padding:12px 16px;min-height:46px;max-height:120px;resize:vertical}
+.trist-chat-inbox .message-composer button{border:0;border-radius:24px;background:#0b6b57;color:#fff;padding:13px 22px}
+.chat-empty-state{margin:auto;display:flex;flex-direction:column;align-items:center;gap:8px;color:#6f7e76;text-align:center;padding:24px}.chat-empty-state b{color:#23372e;font-size:17px}.chat-empty-icon{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:#e7f4ed;color:#0b6b57;font-size:27px}
+@media(max-width:700px){
+.trist-chat-inbox{display:block;min-height:calc(100dvh - 190px);border-radius:16px}
+.trist-chat-inbox .chat-sidebar{display:block;border:0;min-height:calc(100dvh - 190px)}
+.trist-chat-inbox .chat-main{display:none;min-height:calc(100dvh - 155px)}
+.trist-chat-inbox.is-thread-open .chat-sidebar{display:none}
+.trist-chat-inbox.is-thread-open .chat-main{display:block}
+.trist-chat-inbox .chat-thread{min-height:calc(100dvh - 155px);height:calc(100dvh - 155px)}
+.trist-chat-inbox .message-list{max-height:none;min-height:0}
+.trist-chat-inbox .chat-back-button{display:block}
+.trist-chat-inbox .chat-thread-head{padding:11px 12px;gap:9px}
+.trist-chat-inbox .chat-thread-head .secondary-btn{font-size:11px;padding:9px}
+.trist-chat-inbox .message-composer{padding:10px;gap:8px}
+.trist-chat-inbox .message-composer button{padding:12px 15px}
+}
