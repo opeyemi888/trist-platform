@@ -707,7 +707,42 @@ export default async ({ req, res, log, error }) => {
           Query.limit(100)
         ]
       });
-      return response(res, { conversations: result.rows || [] });
+      const conversations = result.rows || [];
+      const peerIds = [...new Set(conversations.flatMap(row =>
+        (row.participant_ids || []).filter(id => id && id !== userId)
+      ))];
+      const providerRows = peerIds.length
+        ? await db.listRows({
+            databaseId: DATABASE_ID,
+            tableId: PROFILES,
+            queries: [Query.equal("owner_id", peerIds), Query.limit(100)]
+          })
+        : { rows: [] };
+      const providerByOwner = new Map(
+        (providerRows.rows || []).map(profile => [profile.owner_id, profile])
+      );
+      const enriched = await Promise.all(conversations.map(async row => {
+        const peerId = (row.participant_ids || []).find(id => id !== userId);
+        if (!peerId) return row;
+        const providerProfile = providerByOwner.get(peerId) || null;
+        let peerUser = null;
+        try {
+          peerUser = await users.get({ userId: peerId });
+        } catch (_) {}
+        const prefs = peerUser?.prefs || {};
+        const lastSeen = Date.parse(prefs.trist_presence_last_seen_at || "");
+        const ageMs = Date.now() - lastSeen;
+        const peerIsOnline = Number.isFinite(lastSeen) && ageMs >= 0 && ageMs <= 65000;
+        return {
+          ...row,
+          peer_name: providerProfile?.display_name ||
+            prefs.trist_display_name || peerUser?.name || "",
+          peer_avatar_file_id: providerProfile?.avatar_file_id ||
+            prefs.trist_avatar_file_id || null,
+          peer_is_online: peerIsOnline
+        };
+      }));
+      return response(res, { conversations: enriched });
     }
 
     if (action === "messages") {
