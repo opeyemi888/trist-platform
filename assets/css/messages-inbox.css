@@ -77,3 +77,77 @@ a.messages-conversation-card:hover{border-color:#B9D8CC;box-shadow:0 7px 20px rg
  .messages-preview{font-size:11px}
  .messages-project-pill{max-width:190px}
 }
+
+
+/* Compact WhatsApp-style inbox rows */
+.messages-conversation-list{
+ display:flex;
+ flex-direction:column;
+ gap:0;
+ border-top:1px solid #E8EEEB;
+}
+.messages-conversation-card{
+ position:relative;
+ display:grid;
+ grid-template-columns:54px minmax(0,1fr) auto;
+ align-items:center;
+ gap:12px;
+ min-height:78px;
+ padding:10px 4px;
+ border:0;
+ border-bottom:1px solid #E8EEEB;
+ border-radius:0;
+ background:transparent;
+ box-shadow:none;
+ text-decoration:none;
+ transition:background .15s ease;
+}
+a.messages-conversation-card:hover{
+ border-color:#E8EEEB;
+ background:#EFF6F2;
+ box-shadow:none;
+ transform:none;
+}
+.messages-avatar{
+ width:52px;
+ height:52px;
+ font-size:16px;
+}
+.messages-online-dot{width:11px;height:11px;right:0;bottom:1px}
+.messages-card-copy{gap:4px;justify-content:center}
+.messages-card-title{gap:6px}
+.messages-card-title>b{font-size:14px;font-weight:700}
+.messages-demo-tag{font-size:8px;padding:2px 5px;border-radius:5px}
+.messages-preview{font-size:12px;line-height:1.35;color:#718079}
+.messages-project-pill{display:none}
+.messages-card-meta{
+ align-self:stretch;
+ justify-content:flex-start;
+ align-items:flex-end;
+ gap:8px;
+ min-width:42px;
+ padding-top:2px;
+}
+.messages-card-meta time{font-size:10px;font-weight:500;color:#84918B}
+.messages-unread-badge{min-width:19px;height:19px;font-size:9px}
+.messages-unread-dot{width:8px;height:8px}
+.messages-demo-dismiss{width:20px;height:20px;font-size:16px}
+@media(max-width:430px){
+ .messages-conversation-card{
+  grid-template-columns:52px minmax(0,1fr) auto;
+  gap:11px;
+  min-height:76px;
+  padding:9px 2px;
+  border-radius:0;
+ }
+ .messages-avatar{width:50px;height:50px}
+ .messages-card-title>b{font-size:14px}
+ .messages-preview{font-size:12px}
+ .messages-card-meta time{font-size:10px}
+}
+@media(max-width:350px){
+ .messages-conversation-card{grid-template-columns:46px minmax(0,1fr) auto;gap:9px;padding:8px 1px}
+ .messages-avatar{width:46px;height:46px}
+ .messages-card-title>b{font-size:13px}
+ .messages-preview{font-size:11px}
+}
