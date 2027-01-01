@@ -147,3 +147,9 @@
 .messages-filter-tabs button{border-radius:13px!important;flex:0 0 auto!important}
 @media(max-width:430px){.messages-conversation-card{grid-template-columns:56px minmax(0,1fr) 48px!important}.messages-card-avatar,.messages-avatar,.messages-avatar>img,.messages-avatar-fallback{width:56px!important;height:56px!important;min-width:56px!important}}
 @media(max-width:360px){.messages-conversation-card{grid-template-columns:56px minmax(0,1fr) 42px!important;gap:7px!important}.messages-card-avatar,.messages-avatar,.messages-avatar>img,.messages-avatar-fallback{width:56px!important;height:56px!important;min-width:56px!important}}
+
+
+/* Shared participant identity in the individual conversation header */
+.chat-contact-avatar{position:relative;overflow:visible}
+.chat-contact-avatar>img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}
+.chat-contact-avatar>.messages-online-dot{right:-1px;bottom:-1px;width:12px;height:12px}
