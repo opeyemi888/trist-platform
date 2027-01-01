@@ -958,8 +958,12 @@ export default async ({ req, res, log, error }) => {
       if (!Number.isFinite(createdAt) || Date.now() - createdAt > 60 * 60 * 1000 || createdAt > Date.now() + 60000) return response(res, { error: "Messages can only be deleted for everyone within one hour of sending." }, 409);
       await db.createRow({ databaseId: DATABASE_ID, tableId: "message_edits", rowId: ID.unique(),
         data: { conversation_id: conversation.$id, message_id: message.$id, edited_by: userId, old_body: message.audio_file_id ? (message.transcript_text || "Voice message") : message.body, new_body: "[deleted for everyone]", changed_at: new Date().toISOString() } });
-      const pins = await db.listRows({ databaseId: DATABASE_ID, tableId: "message_pins", queries: [Query.equal("message_id", message.$id), Query.limit(10)] });
+      const [pins, reactions] = await Promise.all([
+        db.listRows({ databaseId: DATABASE_ID, tableId: "message_pins", queries: [Query.equal("message_id", message.$id), Query.limit(10)] }),
+        db.listRows({ databaseId: DATABASE_ID, tableId: "message_reactions", queries: [Query.equal("message_id", message.$id), Query.limit(100)] })
+      ]);
       for (const pin of pins.rows || []) await db.deleteRow({ databaseId: DATABASE_ID, tableId: "message_pins", rowId: pin.$id });
+      for (const reaction of reactions.rows || []) await db.deleteRow({ databaseId: DATABASE_ID, tableId: "message_reactions", rowId: reaction.$id });
       const updated = await db.updateRow({ databaseId: DATABASE_ID, tableId: MESSAGES, rowId: message.$id,
         data: { body: "This message was deleted", deleted_at: new Date().toISOString() } });
       return response(res, { message: updated });
