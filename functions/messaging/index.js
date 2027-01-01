@@ -943,8 +943,7 @@ export default async ({ req, res, log, error }) => {
       if (!nextBody || nextBody.length > 5000) return response(res, { error: "Edited messages must contain 1–5,000 characters." }, 400);
       if (nextBody === message.body) return response(res, { message });
       await db.createRow({ databaseId: DATABASE_ID, tableId: "message_edits", rowId: ID.unique(),
-        data: { conversation_id: conversation.$id, message_id: message.$id, edited_by: userId, old_body: message.body, new_body: nextBody, changed_at: new Date().toISOString() },
-        permissions: participantPermissions(conversation.participant_ids) });
+        data: { conversation_id: conversation.$id, message_id: message.$id, edited_by: userId, old_body: message.body, new_body: nextBody, changed_at: new Date().toISOString() } });
       const updated = await db.updateRow({ databaseId: DATABASE_ID, tableId: MESSAGES, rowId: message.$id,
         data: { body: nextBody, edited_at: new Date().toISOString() } });
       return response(res, { message: updated });
@@ -958,8 +957,7 @@ export default async ({ req, res, log, error }) => {
       const createdAt = Date.parse(message.$createdAt || "");
       if (!Number.isFinite(createdAt) || Date.now() - createdAt > 60 * 60 * 1000 || createdAt > Date.now() + 60000) return response(res, { error: "Messages can only be deleted for everyone within one hour of sending." }, 409);
       await db.createRow({ databaseId: DATABASE_ID, tableId: "message_edits", rowId: ID.unique(),
-        data: { conversation_id: conversation.$id, message_id: message.$id, edited_by: userId, old_body: message.audio_file_id ? (message.transcript_text || "Voice message") : message.body, new_body: "[deleted for everyone]", changed_at: new Date().toISOString() },
-        permissions: participantPermissions(conversation.participant_ids) });
+        data: { conversation_id: conversation.$id, message_id: message.$id, edited_by: userId, old_body: message.audio_file_id ? (message.transcript_text || "Voice message") : message.body, new_body: "[deleted for everyone]", changed_at: new Date().toISOString() } });
       const pins = await db.listRows({ databaseId: DATABASE_ID, tableId: "message_pins", queries: [Query.equal("message_id", message.$id), Query.limit(10)] });
       for (const pin of pins.rows || []) await db.deleteRow({ databaseId: DATABASE_ID, tableId: "message_pins", rowId: pin.$id });
       const updated = await db.updateRow({ databaseId: DATABASE_ID, tableId: MESSAGES, rowId: message.$id,
@@ -1017,7 +1015,10 @@ export default async ({ req, res, log, error }) => {
       const file = await storage.getFile({ bucketId: "trist-provider-proof", fileId });
       if (file.size > 50000000 || !/^audio\//i.test(file.mimeType || "")) return response(res, { error: "Choose a supported voice recording under 50 MB." }, 400);
       const perms = file.$permissions || [];
-      if (!perms.includes(Permission.read(Role.user(userId)))) return response(res, { error: "The uploaded voice recording is not private to this account." }, 403);
+      const peerId = (conversation.participant_ids || []).find(x => x !== userId);
+      if (!perms.includes(Permission.read(Role.user(userId))) || !peerId || !perms.includes(Permission.read(Role.user(peerId)))) {
+        return response(res, { error: "The uploaded voice recording must be readable only by both conversation participants." }, 403);
+      }
       const duration = Math.max(0, Math.round(Number(body.durationSeconds) || 0));
       let message = await db.createRow({ databaseId: DATABASE_ID, tableId: MESSAGES, rowId: ID.unique(),
         data: { conversation_id: conversation.$id, sender_id: userId, body: "Voice message", message_type: "text", audio_file_id: fileId, audio_duration_seconds: duration, transcript_status: "processing" },
