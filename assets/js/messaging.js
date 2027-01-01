@@ -49,7 +49,7 @@ async function mount(root,client,user){
  const search=root.querySelector("#messages-inbox-search");
  const focusSearch=root.querySelector("[data-focus-search]");
  const filterButtons=[...root.querySelectorAll("[data-filter]")];
- let realConversations=[],demoVisible=[],activeFilter="all",profileByOwner=new Map(),messageByConversation=new Map(),proposalByConversation=new Map(),projectByConversation=new Map();
+ let realConversations=[],demoVisible=[],activeFilter="all",profileByOwner=new Map(),messageByConversation=new Map(),activityByConversation=new Map(),proposalByConversation=new Map(),projectByConversation=new Map();
  const dateLabel=value=>{
   if(!value)return"";
   const date=new Date(value);if(Number.isNaN(date.getTime()))return"";
@@ -90,11 +90,12 @@ async function mount(root,client,user){
   const project=demo?null:projectByConversation.get(c.$id);
   const service=demo?c.service:(project?.title||proposal?.title||c.subject||"");
   const message=demo?null:messageByConversation.get(c.$id);
-  const preview=demo?c.preview:(message?.body||"");
-  const time=demo?c.time:dateLabel(message?.$createdAt||c.$updatedAt||c.$createdAt);
+  const preview=demo?c.preview:(message?.body||(proposal?"Project proposal sent for review":""));
+  const activity=demo?null:activityByConversation.get(c.$id);
+  const time=demo?c.time:dateLabel(activity?.$createdAt||message?.$createdAt||c.$updatedAt||c.$createdAt);
   const unreadCount=demo?Number(c.unread||0):Number(c.unread_count??c.unreadCount??0);
   const unread=demo?unreadCount>0:isUnread(c);
-  const name=demo?c.name:(c.name||c.peer_name||c.other_participant_name||"TRIST member");
+  const name=demo?c.name:(c.name||c.peer_name||c.other_participant_name||"Name unavailable");
   const peerId=(c.participant_ids||[]).find(id=>id!==user.$id);
   const peerProfile=profileByOwner.get(peerId)||{};
   const avatar=demo
@@ -146,7 +147,7 @@ async function mount(root,client,user){
    const seenIds=new Set();
    realConversations=returned.filter(c=>Array.isArray(c.participant_ids)&&c.participant_ids.includes(user.$id)&&c.$id&&!seenIds.has(c.$id)&&seenIds.add(c.$id));
    demoVisible=realConversations.length?[]:demoItems.filter(item=>!readDismissed().includes(item.id));
-   messageByConversation=new Map();proposalByConversation=new Map();projectByConversation=new Map();profileByOwner=new Map();
+   messageByConversation=new Map();activityByConversation=new Map();proposalByConversation=new Map();projectByConversation=new Map();profileByOwner=new Map();
    if(realConversations.length){
     const database=new Appwrite.TablesDB(client),Q=Appwrite.Query;
     const ids=realConversations.map(c=>c.$id);
@@ -159,7 +160,7 @@ async function mount(root,client,user){
      database.listRows({databaseId:"trist_marketplace",tableId:"projects",queries:[Q.equal("conversation_id",ids),Q.orderDesc("$createdAt"),Q.limit(100)]}).catch(()=>({rows:[]}))
     ];
     const [messages,accounts,providers,proposals,projects]=await Promise.all(tasks);
-    for(const message of messages.rows||[])if(!messageByConversation.has(message.conversation_id))messageByConversation.set(message.conversation_id,message);
+    for(const message of messages.rows||[]){if(!activityByConversation.has(message.conversation_id))activityByConversation.set(message.conversation_id,message);if(message.message_type!=="system"&&!messageByConversation.has(message.conversation_id))messageByConversation.set(message.conversation_id,message);}
     for(const profile of [...(accounts.rows||[]),...(providers.rows||[])])if(profile.owner_id)profileByOwner.set(profile.owner_id,profile);
     for(const proposal of proposals.rows||[])if(!proposalByConversation.has(proposal.conversation_id)&&proposal.status!=="cancelled")proposalByConversation.set(proposal.conversation_id,proposal);
     for(const project of projects.rows||[])if(project.conversation_id)projectByConversation.set(project.conversation_id,project);
