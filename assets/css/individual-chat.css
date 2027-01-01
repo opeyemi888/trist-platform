@@ -12,3 +12,102 @@
 @media(min-width:900px){.trist-chat-sheet{bottom:18px;border-radius:28px}}
 
 .trist-message-avatar,.trist-message-spacer{width:30px;height:30px;flex:0 0 auto;border-radius:50%;object-fit:cover}.trist-message-spacer{display:grid;place-items:center;background:var(--chat-mint);color:var(--chat-dark);font-size:11px;font-weight:900}
+
+
+/* Mobile-first, full-viewport WhatsApp-style conversation layout */
+body.trist-chat-mode{margin:0;min-height:100%;height:100%;height:100dvh;overflow:hidden;background:var(--chat-cream,#FBF8F1)}
+body.trist-chat-mode #app{height:100%;height:100dvh;min-height:0;max-width:none;margin:0;padding:0}
+body.trist-chat-mode .app-shell{display:block!important;width:100%;height:100%;min-height:0;margin:0;padding:0;border:0;border-radius:0;overflow:hidden}
+body.trist-chat-mode .topbar,body.trist-chat-mode .bottom-nav,body.trist-chat-mode .dashboard-drawer,body.trist-chat-mode .drawer-backdrop{display:none!important}
+body.trist-chat-mode main#trist-chat-root{display:block!important;width:100%;height:100%;height:100dvh;max-width:none;margin:0;padding:0;overflow:hidden}
+.trist-individual-chat{position:fixed;inset:0;width:100%;height:100%;height:100dvh;min-height:0;margin:0;border:0;border-radius:0;overflow:hidden;display:grid;grid-template-rows:64px auto minmax(0,1fr) auto;background-color:#FBF8F1}
+.trist-chat-header{position:relative;top:auto;height:64px;min-height:64px;padding:0 10px;gap:7px;box-shadow:none}
+.trist-chat-back{width:30px;height:44px;flex:0 0 30px;padding:0;font-size:29px;line-height:1}
+.trist-chat-person{gap:8px}
+.trist-chat-avatar,.trist-chat-avatar img,.trist-chat-avatar>span{width:42px;height:42px}
+.trist-chat-dot{width:11px;height:11px;right:0;bottom:0}
+.trist-chat-name-row{gap:5px;flex-wrap:nowrap}
+.trist-chat-name{font-size:16px;font-weight:750;letter-spacing:-.2px;max-width:none}
+.trist-chat-status{font-size:12px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.trist-chat-verified{width:15px;height:15px;font-size:9px;flex:none}
+.trist-chat-demo{font-size:8px;padding:2px 5px;flex:none}
+.trist-chat-head-action{width:34px;height:36px;flex:0 0 34px;font-size:19px}
+.trist-project-strip{width:calc(100% - 20px);min-height:60px;height:60px;margin:5px auto 0;padding:7px 9px;gap:9px;border-radius:13px;box-shadow:none}
+.trist-project-icon{width:34px;height:34px;border-radius:10px;font-size:17px}
+.trist-project-copy b{font-size:13.5px;line-height:1.25}
+.trist-project-copy span{font-size:11.5px;line-height:1.2;margin-top:2px}
+.trist-project-state{max-width:44%;padding:5px 7px;font-size:10px;overflow:hidden;text-overflow:ellipsis}
+.trist-chat-thread{width:100%;max-width:none;min-height:0;height:100%;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin:0;padding:10px 12px 14px}
+.trist-chat-date{font-size:11px;padding:5px 10px;margin:2px auto 13px}
+.trist-message-row{gap:6px;margin:6px 0}
+.trist-message-avatar,.trist-message-spacer{width:28px;height:28px}
+.trist-message-bubble{max-width:78%;padding:9px 11px 7px;border-radius:16px;font-size:14.5px;line-height:1.4;box-shadow:0 1px 3px #10201b0d}
+.trist-message-meta{font-size:10.5px;margin-top:3px}
+.trist-system-message{font-size:11px;padding:6px 9px}
+.trist-chat-empty{padding:48px 20px}
+.trist-chat-empty-icon{width:48px;height:48px;font-size:22px;margin-bottom:10px}
+.trist-chat-empty h2{font-size:16px}
+.trist-chat-empty p{font-size:13px}
+.trist-chat-bottom{position:relative;bottom:auto;z-index:6;padding:4px 9px calc(6px + env(safe-area-inset-bottom));background:#FBF8F1;border-top:1px solid #e9eee9}
+.trist-chat-bottom-inner{width:100%;max-width:none}
+.trist-chat-quick{gap:7px;padding:2px 0 7px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+.trist-chat-quick button{height:36px;min-height:36px;padding:0 13px;font-size:12.5px;font-weight:650;border-radius:20px}
+.trist-chat-composer{align-items:center;gap:7px}
+.trist-composer-box{min-width:0;min-height:46px;max-height:116px;align-items:center;gap:0;padding:2px 5px;border-radius:25px;box-shadow:none}
+.trist-composer-box textarea{display:block;min-width:0;width:0;min-height:40px;max-height:108px;padding:10px 3px;line-height:20px;font-size:14px;white-space:pre-wrap;overflow-y:auto}
+.trist-composer-box textarea::placeholder{white-space:nowrap;opacity:1}
+.trist-composer-tool{width:32px;height:36px;flex:0 0 32px;font-size:19px}
+.trist-composer-tool:disabled{opacity:.7;cursor:not-allowed}
+.trist-send{width:44px;height:44px;flex:0 0 44px;font-size:18px;box-shadow:none}
+.trist-send[hidden],.trist-composer-tool[hidden]{display:none!important}
+.trist-chat-safety{font-size:10.5px;margin:4px 0 0}
+.trist-agreement-card,.trist-payment-card{width:88%;max-width:520px;margin:12px 0 12px auto;border-radius:18px;box-shadow:none}
+.trist-agreement-card{background:#EAF7F2}
+.trist-card-top{align-items:center;gap:9px;padding:12px 14px 8px}
+.trist-card-icon{width:30px;height:30px;border-radius:10px;font-size:16px}
+.trist-card-top small{font-size:9px;letter-spacing:.04em}
+.trist-card-top h2{font-size:14px;line-height:1.25;margin:2px 0 0}
+.trist-card-top p{font-size:11px;margin:2px 0 0}
+.trist-version{font-size:9px;padding:4px 6px}
+.trist-agreement-details{margin:0 13px;border-radius:11px}
+.trist-agreement-details div{padding:7px 9px;gap:8px}
+.trist-agreement-details dt,.trist-agreement-details dd{font-size:11.5px}
+.trist-agreement-details dd{max-width:65%;overflow-wrap:anywhere}
+.trist-acceptance{gap:7px;margin:8px 13px 0}
+.trist-acceptance div{padding:7px;border-radius:10px;font-size:10px}
+.trist-card-actions{gap:7px;padding:9px 13px 12px}
+.trist-card-actions button,.trist-sheet-actions button{min-height:42px;border-radius:12px;font-size:12px}
+.trist-payment-body{padding:0 13px 10px}
+.trist-payment-amount{font-size:19px}
+.trist-payment-status{font-size:10px;margin-top:4px}
+.trist-payment-body p{font-size:11px;line-height:1.4;margin:5px 0}
+.trist-payment-card .trist-card-actions{padding:0 13px 12px}
+.trist-chat-sheet{width:100%;max-height:92dvh;padding:10px 16px calc(14px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0}
+.trist-sheet-head h2{font-size:18px}
+.trist-sheet-head p{font-size:12px}
+.trist-sheet-note{font-size:11px;margin:10px 0;padding:9px}
+.trist-sheet-form{gap:9px}
+.trist-sheet-field label{font-size:11.5px}
+.trist-sheet-field input,.trist-sheet-field textarea,.trist-sheet-field select{padding:10px;font-size:14px}
+.trist-sheet-field textarea{min-height:62px}
+.trist-sheet-actions{margin-top:4px}
+.trist-form-error{padding:9px 11px;border-radius:10px;background:#fff0ee;color:#a52b22;font-size:12px;line-height:1.4}
+.trist-sheet-field .is-invalid{border-color:#c62828!important;box-shadow:0 0 0 2px #c6282818}
+.trist-emoji-panel{width:100%;max-height:300px;margin:0 0 7px;overflow:hidden;border:1px solid var(--chat-line);border-radius:14px;background:#fff}
+.trist-emoji-panel[hidden]{display:none}
+.trist-emoji-panel emoji-picker{display:block;width:100%;height:290px;--num-columns:8;--emoji-size:1.35rem;--category-emoji-size:1.2rem;--background:#fff;--border-color:#e3ece7;--indicator-color:#0B6B57;--input-border-color:#e3ece7;--input-font-size:13px;--input-padding:8px}
+@media(max-width:360px){.trist-chat-header{gap:4px;padding-inline:6px}.trist-chat-name{font-size:15px}.trist-chat-avatar,.trist-chat-avatar img,.trist-chat-avatar>span{width:39px;height:39px}.trist-chat-head-action{width:30px;flex-basis:30px}.trist-project-state{max-width:40%;font-size:9px}.trist-chat-quick button{padding-inline:11px}.trist-composer-tool{width:29px;flex-basis:29px}}
+@media(min-width:700px){.trist-individual-chat{max-width:none}.trist-chat-header{padding-inline:18px}.trist-project-strip{width:min(calc(100% - 36px),900px)}.trist-chat-thread{width:min(100%,900px)}.trist-chat-bottom-inner{width:min(100%,900px)}}
+
+.trist-payment-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 8px;width:88%;padding:8px 11px;border-radius:15px;background:#fff}
+.trist-payment-card .trist-card-top{grid-column:1;grid-row:1;padding:0;gap:8px}
+.trist-payment-card .trist-card-icon{width:28px;height:28px;font-size:14px}
+.trist-payment-card .trist-card-top small{font-size:9px}
+.trist-payment-card .trist-card-top h2{font-size:13px}
+.trist-payment-card .trist-card-top p{display:none}
+.trist-payment-body{grid-column:1;grid-row:2;padding:1px 0 0 36px}
+.trist-payment-body p{display:none}
+.trist-payment-status{margin:0;padding:0;background:none;font-size:10px}
+.trist-payment-card .trist-card-actions{grid-column:2;grid-row:1/3;padding:0}
+.trist-payment-card .trist-card-actions button{min-height:34px;padding:0 10px;font-size:11px}
+.trist-ai-status{min-height:16px;margin:4px 0;color:#60736b;font-size:11px;line-height:1.35}
