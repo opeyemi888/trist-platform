@@ -708,6 +708,7 @@ export default async ({ req, res, log, error }) => {
         ]
       });
       const conversations = result.rows || [];
+      const conversationIds = conversations.map(row => row.$id);
       const peerIds = [...new Set(conversations.flatMap(row =>
         (row.participant_ids || []).filter(id => id && id !== userId)
       ))];
@@ -721,9 +722,35 @@ export default async ({ req, res, log, error }) => {
       const providerByOwner = new Map(
         (providerRows.rows || []).map(profile => [profile.owner_id, profile])
       );
+      const messageRows = conversationIds.length
+        ? await db.listRows({
+            databaseId: DATABASE_ID,
+            tableId: MESSAGES,
+            queries: [
+              Query.equal("conversation_id", conversationIds),
+              Query.orderDesc("$createdAt"),
+              Query.limit(5000)
+            ]
+          })
+        : { rows: [] };
+      const readAtMap = authenticatedUser.prefs?.trist_chat_read_at || {};
+      const unreadByConversation = new Map();
+      const lastMessageAt = new Map();
+      for (const message of messageRows.rows || []) {
+        const conversationId = message.conversation_id;
+        if (!lastMessageAt.has(conversationId)) lastMessageAt.set(conversationId, message.$createdAt);
+        const readAt = Date.parse(readAtMap[conversationId] || "");
+        const sentAt = Date.parse(message.$createdAt || "");
+        if (message.sender_id !== userId &&
+            message.message_type !== "system" &&
+            Number.isFinite(sentAt) &&
+            (!Number.isFinite(readAt) || sentAt > readAt)) {
+          unreadByConversation.set(conversationId, (unreadByConversation.get(conversationId) || 0) + 1);
+        }
+      }
       const enriched = await Promise.all(conversations.map(async row => {
         const peerId = (row.participant_ids || []).find(id => id !== userId);
-        if (!peerId) return row;
+        if (!peerId) return { ...row, unread_count: unreadByConversation.get(row.$id) || 0 };
         const providerProfile = providerByOwner.get(peerId) || null;
         let peerUser = null;
         try {
@@ -733,15 +760,28 @@ export default async ({ req, res, log, error }) => {
         const lastSeen = Date.parse(prefs.trist_presence_last_seen_at || "");
         const ageMs = Date.now() - lastSeen;
         const peerIsOnline = Number.isFinite(lastSeen) && ageMs >= 0 && ageMs <= 65000;
+        const typingUntil = Date.parse(prefs.trist_typing_until || "");
+        const peerIsTyping = peerIsOnline &&
+          prefs.trist_typing_conversation_id === row.$id &&
+          Number.isFinite(typingUntil) && typingUntil > Date.now();
         return {
           ...row,
           peer_name: providerProfile?.display_name ||
             prefs.trist_display_name || peerUser?.name || "",
           peer_avatar_file_id: providerProfile?.avatar_file_id ||
             prefs.trist_avatar_file_id || null,
-          peer_is_online: peerIsOnline
+          peer_is_online: peerIsOnline,
+          peer_is_typing: peerIsTyping,
+          unread_count: unreadByConversation.get(row.$id) || 0,
+          last_message_at: lastMessageAt.get(row.$id) || row.$updatedAt || row.$createdAt
         };
       }));
+      enriched.sort((a, b) => {
+        const unreadDifference = Number(b.unread_count || 0) - Number(a.unread_count || 0);
+        if (unreadDifference) return unreadDifference;
+        return Date.parse(b.last_message_at || b.$updatedAt || 0) -
+          Date.parse(a.last_message_at || a.$updatedAt || 0);
+      });
       return response(res, { conversations: enriched });
     }
 
