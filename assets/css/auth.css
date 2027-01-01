@@ -22,3 +22,14 @@
 .terms{color:#75847E}.terms a{color:#0B6B57;text-decoration:underline}
 .auth-footer{border-color:#E2EAE6}
 @media(max-width:850px){.auth-page{padding:0 16px}.auth-main{padding:24px 0}.auth-card{padding:27px 22px}}
+
+/* Email authentication panel — functional sign-in and registration */
+.email-auth-panel{display:block;margin-top:14px;padding:16px;border:1px solid #D8E8DF;border-radius:14px;background:#F0F8F4;text-align:left}
+.email-auth-panel[hidden]{display:none}
+.email-auth-panel h3{margin:0 0 13px;font-size:16px;color:#10201B}
+.email-auth-field{margin:0 0 11px}.email-auth-field label{display:block;margin:0 0 6px;font-size:11px;font-weight:700;color:#344A40}
+.email-auth-field input{width:100%;height:44px;padding:0 12px;border:1px solid #D1E4DA;border-radius:10px;background:#fff;font:13px Inter,sans-serif}
+#email-auth-submit{width:100%;margin-top:3px}
+.email-auth-toggle{display:block;width:100%;margin-top:12px;padding:6px;border:0;background:transparent;color:#0B6B57;font-size:11px;font-weight:700;cursor:pointer}
+.status-message.is-success{color:#16734F}.status-message.is-error{color:#B54747}
+.auth-visual-placeholder .visual-tile{border-style:solid;background:#F4F8F6;color:#637A70}
