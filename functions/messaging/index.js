@@ -707,7 +707,37 @@ export default async ({ req, res, log, error }) => {
           Query.limit(100)
         ]
       });
-      return response(res, { conversations: result.rows || [] });
+      const conversations = result.rows || [];
+      const peerIds = [...new Set(conversations.flatMap(row =>
+        (row.participant_ids || []).filter(id => id && id !== userId)
+      ))];
+      const providerRows = peerIds.length
+        ? await db.listRows({
+            databaseId: DATABASE_ID,
+            tableId: PROFILES,
+            queries: [Query.equal("owner_id", peerIds), Query.limit(100)]
+          })
+        : { rows: [] };
+      const providerByOwner = new Map(
+        (providerRows.rows || []).map(profile => [profile.owner_id, profile])
+      );
+      const enriched = await Promise.all(conversations.map(async row => {
+        const peerId = (row.participant_ids || []).find(id => id !== userId);
+        if (!peerId) return row;
+        const providerProfile = providerByOwner.get(peerId) || null;
+        let peerUser = null;
+        try {
+          peerUser = await users.get({ userId: peerId });
+        } catch (_) {}
+        const prefs = peerUser?.prefs || {};
+        return {
+          ...row,
+          peer_name: providerProfile?.display_name ||
+            prefs.trist_display_name || peerUser?.name || "",
+          peer_avatar_file_id: providerProfile?.avatar_file_id || null
+        };
+      }));
+      return response(res, { conversations: enriched });
     }
 
     if (action === "messages") {
