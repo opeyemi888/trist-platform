@@ -1,0 +1,100 @@
+/* TRIST chat and inbox visual layer */
+.trist-reference-messaging{max-width:1240px;margin:0 auto;padding:22px 18px 110px;color:#172923}
+.trist-reference-messaging .chat-page-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin:0 0 22px}
+.trist-reference-messaging .chat-page-heading .eyebrow{font-size:11px;font-weight:800;letter-spacing:.13em;color:#0b6b57}
+.trist-reference-messaging .chat-page-heading h1{margin:7px 0 5px;font-size:clamp(26px,4vw,34px);letter-spacing:-.04em}
+.trist-reference-messaging .chat-page-heading p{margin:0;color:#687872;font-size:13px;line-height:1.6}
+.trist-reference-messaging .messages-search{display:flex;align-items:center;gap:10px;max-width:580px;margin:0 0 14px;padding:0 15px;min-height:48px;border:1px solid #e4ebe7;border-radius:14px;background:#fff;color:#71817b}
+.trist-reference-messaging .messages-search input{width:100%;border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;font:inherit;color:#172923}
+.trist-reference-messaging .messages-filter-tabs{display:flex;gap:8px;overflow:auto;padding:2px 0 15px;scrollbar-width:none}
+.trist-reference-messaging .messages-filter-tabs button{flex:0 0 auto;border:1px solid #e4ebe7;border-radius:999px;background:#fff;color:#65756e;padding:9px 15px;font-size:12px;font-weight:700}
+.trist-reference-messaging .messages-filter-tabs button.is-active{background:#0b6b57;border-color:#0b6b57;color:#fff}
+.trist-reference-messaging .chat-layout.trist-chat-inbox{display:grid;grid-template-columns:minmax(280px,350px) minmax(0,1fr);gap:16px;align-items:stretch}
+.trist-reference-messaging .chat-sidebar,.trist-reference-messaging .chat-main{min-width:0;border:1px solid #e6ece8;border-radius:18px;background:#fff;overflow:hidden}
+.trist-reference-messaging .chat-sidebar{min-height:590px}
+.trist-reference-messaging .chat-inbox-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:19px 18px 13px;border-bottom:1px solid #edf1ee}
+.trist-reference-messaging .chat-inbox-heading h2{margin:0;font-size:16px}
+.trist-reference-messaging .chat-inbox-heading span{font-size:11px;color:#829089}
+.trist-reference-messaging .chat-list{padding:7px}
+.trist-reference-messaging .chat-list-item{display:flex;align-items:center;gap:11px;width:100%;padding:13px 10px;border:0;border-radius:13px;background:transparent;text-align:left;cursor:pointer;color:inherit}
+.trist-reference-messaging .chat-list-item:hover,.trist-reference-messaging .chat-list-item.selected{background:#eff7f3}
+.trist-reference-messaging .chat-list-avatar,.trist-reference-messaging .chat-contact-avatar{display:grid;place-items:center;flex:0 0 43px;width:43px;height:43px;border-radius:50%;background:#e1f1e9;color:#0b6b57;font-size:13px;font-weight:800}
+.trist-reference-messaging .chat-list-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.trist-reference-messaging .chat-list-copy b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trist-reference-messaging .chat-list-copy small{font-size:11px;color:#819089}
+.trist-reference-messaging .chat-demo-pill{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;border-radius:999px;padding:5px 8px;background:#fff4dc;color:#96620b;font-size:9px;font-weight:900;letter-spacing:.08em}
+.trist-reference-messaging .chat-main{min-height:590px}
+.trist-reference-messaging .chat-thread{display:flex;flex-direction:column;min-height:590px;height:100%}
+.trist-reference-messaging .chat-thread-head{display:flex;align-items:center;gap:12px;padding:15px 18px;border-bottom:1px solid #edf1ee;background:#fff}
+.trist-reference-messaging .chat-contact-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.trist-reference-messaging .chat-contact-copy b{font-size:14px}
+.trist-reference-messaging .chat-contact-copy span{font-size:11px;color:#7c8983}
+.trist-reference-messaging #trist-add-project{min-height:40px;padding:0 14px;border:1px solid #cfe5da;border-radius:11px;background:#f0f8f4;color:#0b6b57;font-size:11px;font-weight:800}
+.trist-reference-messaging .message-list{display:flex;flex:1;min-height:350px;flex-direction:column;gap:12px;overflow:auto;padding:20px;background:#f8faf9}
+.trist-reference-messaging .message-bubble{max-width:min(78%,520px);padding:12px 14px;border-radius:16px;background:#fff;border:1px solid #e9efeb;box-shadow:0 2px 7px rgba(21,53,39,.035)}
+.trist-reference-messaging .message-bubble.theirs{align-self:flex-start;border-top-left-radius:5px}
+.trist-reference-messaging .message-bubble.mine{align-self:flex-end;border-color:#d5eee1;background:#e8f6ee;border-top-right-radius:5px}
+.trist-reference-messaging .message-bubble p{margin:0;color:#263b32;font-size:13px;line-height:1.65;overflow-wrap:anywhere}
+.trist-reference-messaging .message-bubble time{display:block;margin-top:6px;color:#8a9891;font-size:9px}
+.trist-reference-messaging .message-composer{display:flex;align-items:flex-end;gap:10px;padding:13px 15px;border-top:1px solid #edf1ee;background:#fff}
+.trist-reference-messaging .message-composer textarea{flex:1;min-width:0;min-height:42px;max-height:120px;padding:11px 13px;border:1px solid #e2eae5;border-radius:12px;background:#fbfdfc;font:inherit;font-size:13px;resize:vertical}
+.trist-reference-messaging .message-composer button{min-height:42px;padding:0 18px;border:0;border-radius:12px;background:#0b6b57;color:#fff;font-size:12px;font-weight:800}
+.trist-reference-messaging .message-composer button:disabled{opacity:.45}
+.trist-reference-messaging .chat-back-button{display:none;border:0;background:transparent;color:#0b6b57;font-size:25px}
+.trist-reference-messaging .empty-state,.trist-reference-messaging .chat-empty-state{margin:auto;padding:35px 20px;text-align:center;color:#77867f;font-size:13px}
+.trist-reference-messaging .chat-empty-icon{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 13px;border-radius:18px;background:#e8f5ee;color:#0b6b57;font-size:25px}
+.trist-reference-messaging .chat-empty-state b,.trist-reference-messaging .chat-empty-state span{display:block}
+.trist-reference-messaging .chat-empty-state b{margin-bottom:6px;color:#253b31;font-size:15px}
+.trist-reference-messaging .chat-safety-note,.trist-reference-messaging .chat-safety-note{align-self:center;max-width:92%;padding:9px 13px;border-radius:10px;background:#eef4f1;color:#65776e;text-align:center;font-size:10px;line-height:1.5}
+.trist-reference-messaging .chat-demo-project{display:flex;align-items:center;gap:11px;padding:13px 18px;border-bottom:1px solid #edf1ee;background:#fbfdfc}
+.trist-reference-messaging .chat-demo-project-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:#e8f5ee;color:#0b6b57}
+.trist-reference-messaging .chat-demo-project div{display:flex;flex-direction:column;gap:4px}
+.trist-reference-messaging .chat-demo-project b{font-size:12px}
+.trist-reference-messaging .chat-demo-project small{font-size:10px;color:#819089}
+.trist-reference-messaging .chat-date-divider{align-self:center;color:#87958e;font-size:10px}
+.trist-reference-messaging .chat-demo-agreement{align-self:flex-start;width:min(100%,390px);padding:15px;border:1px solid #e5ece7;border-radius:15px;background:#fff}
+.trist-reference-messaging .chat-demo-card-head,.trist-reference-messaging .chat-demo-card-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.trist-reference-messaging .chat-demo-card-head b{font-size:12px}
+.trist-reference-messaging .chat-demo-card-head span{color:#9a6a16;font-size:9px;font-weight:900}
+.trist-reference-messaging .chat-demo-amount{margin:12px 0;font-size:23px;font-weight:850;letter-spacing:-.04em;color:#0b6b57}
+.trist-reference-messaging .chat-demo-card-row{padding:8px 0;border-top:1px solid #eff2f0;font-size:11px}
+.trist-reference-messaging .chat-demo-card-row span{color:#7b8982}
+.trist-reference-messaging .chat-demo-agreement p{margin:10px 0 0;color:#8a958f;font-size:9px;line-height:1.5}
+.trist-reference-messaging .chat-demo-actions{display:flex;align-items:center;gap:12px;padding:10px 16px;background:#fff}
+.trist-reference-messaging .chat-quick-action{border:1px solid #cfe5da;border-radius:10px;background:#f0f8f4;color:#0b6b57;padding:9px 12px;font-size:11px;font-weight:800}
+.trist-reference-messaging .chat-demo-actions span{font-size:10px;color:#87938d}
+.trist-reference-messaging .message-composer.is-disabled{background:#fbfcfb}
+.trist-reference-messaging .chat-sheet-backdrop{position:fixed;z-index:9999;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:16px;background:rgba(10,28,21,.48);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+.trist-reference-messaging .chat-sheet-backdrop.is-open{opacity:1;visibility:visible}
+.trist-reference-messaging .chat-project-sheet{position:relative;width:min(100%,620px);max-height:min(88dvh,850px);overflow:auto;padding:18px 22px 24px;border-radius:22px 22px 12px 12px;background:#fff;box-shadow:0 18px 60px rgba(0,0,0,.18);transform:translateY(20px);transition:transform .2s}
+.trist-reference-messaging .chat-sheet-backdrop.is-open .chat-project-sheet{transform:translateY(0)}
+.trist-reference-messaging .chat-sheet-grabber{width:42px;height:4px;margin:0 auto 18px;border-radius:9px;background:#dce5df}
+.trist-reference-messaging .chat-sheet-close{position:absolute;top:14px;right:16px;width:34px;height:34px;border:0;border-radius:50%;background:#f2f6f3;color:#52645a;font-size:22px}
+.trist-reference-messaging .chat-sheet-eyebrow{color:#0b6b57;font-size:10px;font-weight:900;letter-spacing:.13em}
+.trist-reference-messaging .chat-project-sheet h2{margin:7px 40px 5px 0;font-size:23px;letter-spacing:-.035em}
+.trist-reference-messaging .chat-project-sheet>p{margin:0 0 17px;color:#74827b;font-size:12px;line-height:1.6}
+.trist-reference-messaging .chat-project-form{display:grid;gap:12px}
+.trist-reference-messaging .chat-project-form label{display:grid;gap:6px;color:#354a3f;font-size:11px;font-weight:800}
+.trist-reference-messaging .chat-project-form input,.trist-reference-messaging .chat-project-form textarea{width:100%;min-width:0;padding:11px 12px;border:1px solid #e1e9e4;border-radius:11px;background:#fbfdfc;color:#20352b;font:inherit;font-size:12px;font-weight:500}
+.trist-reference-messaging .chat-sheet-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.trist-reference-messaging .chat-sheet-note{padding:11px 12px;border-radius:11px;background:#f3f7f4;color:#6e7e75;font-size:10px;line-height:1.6}
+.trist-reference-messaging .chat-sheet-primary{min-height:45px;border:0;border-radius:12px;background:#0b6b57;color:#fff;font-size:12px;font-weight:800}
+.trist-reference-messaging .chat-sheet-primary:disabled{opacity:.5;cursor:not-allowed}
+.trist-reference-messaging button:focus-visible,.trist-reference-messaging a:focus-visible,.trist-reference-messaging input:focus-visible,.trist-reference-messaging textarea:focus-visible{outline:3px solid rgba(11,107,87,.2);outline-offset:2px}
+@media(max-width:760px){
+ .trist-reference-messaging{padding:15px 10px 100px}
+ .trist-reference-messaging .chat-layout.trist-chat-inbox{display:block}
+ .trist-reference-messaging .chat-sidebar{min-height:0}
+ .trist-reference-messaging .chat-main{display:none;min-height:0;border:0;border-radius:0;background:transparent}
+ .trist-reference-messaging .chat-layout.is-thread-open .chat-sidebar{display:none}
+ .trist-reference-messaging .chat-layout.is-thread-open .chat-main{display:block}
+ .trist-reference-messaging .chat-thread{height:calc(100dvh - 155px);min-height:420px;border:1px solid #e6ece8;border-radius:16px;overflow:hidden;background:#fff}
+ .trist-reference-messaging .chat-thread-head{padding:12px}
+ .trist-reference-messaging .chat-back-button{display:block}
+ .trist-reference-messaging .message-list{min-height:0;padding:14px}
+ .trist-reference-messaging .message-bubble{max-width:88%}
+ .trist-reference-messaging .chat-demo-actions{padding:9px 10px}
+ .trist-reference-messaging .chat-demo-actions span{font-size:9px}
+ .trist-reference-messaging .chat-project-sheet{padding:17px 17px 22px}
+}
+@media(min-width:761px){.trist-reference-messaging .chat-back-button{display:none}}
