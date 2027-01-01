@@ -1020,17 +1020,27 @@ export default async ({ req, res, log, error }) => {
         return response(res, { error: "The uploaded voice recording must be readable only by both conversation participants." }, 403);
       }
       const duration = Math.max(0, Math.round(Number(body.durationSeconds) || 0));
-      let message = await db.createRow({ databaseId: DATABASE_ID, tableId: MESSAGES, rowId: ID.unique(),
+      const message = await db.createRow({ databaseId: DATABASE_ID, tableId: MESSAGES, rowId: ID.unique(),
         data: { conversation_id: conversation.$id, sender_id: userId, body: "Voice message", message_type: "text", audio_file_id: fileId, audio_duration_seconds: duration, transcript_status: "processing" },
         permissions: participantPermissions(conversation.participant_ids) });
+      return response(res, { message, transcription: "queued" });
+    }
+
+    if (action === "audio_transcribe") {
+      const conversation = await getConversation(String(body.conversationId || ""));
+      const message = await db.getRow({ databaseId: DATABASE_ID, tableId: MESSAGES, rowId: String(body.messageId || "") });
+      if (message.conversation_id !== conversation.$id || !message.audio_file_id) return response(res, { error: "Voice message not found in this conversation." }, 404);
+      if (message.transcript_status === "completed" && message.transcript_text) return response(res, { message });
       try {
-        const transcript = await transcribeVoice(storage, fileId, log);
-        message = await db.updateRow({ databaseId: DATABASE_ID, tableId: MESSAGES, rowId: message.$id, data: { transcript_text: transcript.transcript || null, transcript_status: transcript.status } });
+        const transcript = await transcribeVoice(storage, message.audio_file_id, log);
+        const updated = await db.updateRow({ databaseId: DATABASE_ID, tableId: MESSAGES, rowId: message.$id,
+          data: { transcript_text: transcript.transcript || null, transcript_status: transcript.status } });
+        return response(res, { message: updated });
       } catch (e) {
         log("Voice transcription unavailable: " + String(e.message || e));
-        message = await db.updateRow({ databaseId: DATABASE_ID, tableId: MESSAGES, rowId: message.$id, data: { transcript_status: "error" } });
+        const updated = await db.updateRow({ databaseId: DATABASE_ID, tableId: MESSAGES, rowId: message.$id, data: { transcript_status: "error" } });
+        return response(res, { message: updated, transcriptionError: "Voice note was sent, but its transcript could not be generated." });
       }
-      return response(res, { message });
     }
 
     if (action === "send") {
