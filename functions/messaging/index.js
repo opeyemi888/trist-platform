@@ -840,6 +840,24 @@ export default async ({ req, res, log, error }) => {
       return response(res, { online, typing });
     }
 
+    if (action === "receipt_status") {
+      const conversation = await getConversation(String(body.conversationId || ""));
+      const peerId = (conversation.participant_ids || []).find(id => id !== userId);
+      if (!peerId) return response(res, { peer_online: false, peer_read_at: null });
+      let peerUser = null;
+      try { peerUser = await users.get({ userId: peerId }); } catch (_) {}
+      const prefs = peerUser?.prefs || {};
+      const lastSeen = Date.parse(prefs.trist_presence_last_seen_at || "");
+      const ageMs = Date.now() - lastSeen;
+      const peerOnline = Number.isFinite(lastSeen) && ageMs >= 0 && ageMs <= 65000;
+      const readMap = prefs.trist_chat_read_at && typeof prefs.trist_chat_read_at === "object"
+        ? prefs.trist_chat_read_at : {};
+      return response(res, {
+        peer_online: peerOnline,
+        peer_read_at: readMap[conversation.$id] || null
+      });
+    }
+
     if (action === "messages") {
       const conversation = await getConversation(String(body.conversationId || ""));
       const result = await db.listRows({
