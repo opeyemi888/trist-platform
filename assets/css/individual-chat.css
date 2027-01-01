@@ -180,3 +180,56 @@ body.trist-chat-mode main#trist-chat-root,
   .trist-composer-box textarea { font-size:13.5px; }
   .trist-send { flex-basis:40px; width:40px; height:40px; }
 }
+
+
+/* Final narrow-screen containment, including the sheet rendered beside the chat root. */
+.trist-chat-sheet,
+.trist-chat-sheet *,
+.trist-sheet-backdrop {
+  box-sizing:border-box;
+}
+.trist-chat-sheet {
+  left:0;
+  right:0;
+  width:100%;
+  max-width:100vw;
+  margin:0;
+  transform:translateY(105%);
+  overflow-x:hidden;
+}
+.trist-chat-sheet.open { transform:translateY(0); }
+.trist-chat-sheet input,
+.trist-chat-sheet textarea,
+.trist-chat-sheet select,
+.trist-chat-sheet button { max-width:100%; min-width:0; }
+.trist-sheet-head,
+.trist-sheet-form,
+.trist-sheet-grid,
+.trist-sheet-actions { width:100%; max-width:100%; min-width:0; }
+.trist-sheet-field { min-width:0; max-width:100%; }
+.trist-sheet-field input,
+.trist-sheet-field textarea,
+.trist-sheet-field select { box-sizing:border-box; width:100%; }
+.trist-sheet-grid { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+@media(max-width:440px) {
+  .trist-chat-sheet {
+    left:0;
+    right:0;
+    width:100vw;
+    max-width:100vw;
+    padding-left:14px;
+    padding-right:14px;
+    border-radius:20px 20px 0 0;
+  }
+  .trist-sheet-grid { grid-template-columns:minmax(0,1fr); }
+  .trist-sheet-actions { grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); gap:8px; }
+  .trist-sheet-actions button { min-width:0; padding-inline:8px; font-size:13px; }
+  .trist-sheet-head > div { min-width:0; flex:1 1 0; }
+  .trist-sheet-head h2 { font-size:19px; overflow-wrap:anywhere; }
+  .trist-sheet-head p { overflow-wrap:anywhere; }
+  .trist-sheet-note { overflow-wrap:anywhere; }
+}
+@media(max-width:360px) {
+  .trist-chat-sheet { padding-left:11px; padding-right:11px; }
+  .trist-sheet-actions button { font-size:12px; }
+}
