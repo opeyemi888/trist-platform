@@ -785,6 +785,23 @@ export default async ({ req, res, log, error }) => {
       return response(res, { conversations: enriched });
     }
 
+    if (action === "presence") {
+      const conversation = await getConversation(String(body.conversationId || ""));
+      const peerId = (conversation.participant_ids || []).find(id => id !== userId);
+      if (!peerId) return response(res, { online: false, typing: false });
+      let peerUser = null;
+      try { peerUser = await users.get({ userId: peerId }); } catch (_) {}
+      const prefs = peerUser?.prefs || {};
+      const lastSeen = Date.parse(prefs.trist_presence_last_seen_at || "");
+      const ageMs = Date.now() - lastSeen;
+      const online = Number.isFinite(lastSeen) && ageMs >= 0 && ageMs <= 65000;
+      const typingUntil = Date.parse(prefs.trist_typing_until || "");
+      const typing = online &&
+        prefs.trist_typing_conversation_id === conversation.$id &&
+        Number.isFinite(typingUntil) && typingUntil > Date.now();
+      return response(res, { online, typing });
+    }
+
     if (action === "messages") {
       const conversation = await getConversation(String(body.conversationId || ""));
       const result = await db.listRows({
