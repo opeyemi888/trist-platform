@@ -1,3 +1,5 @@
+/* Keep the inbox and its controls inside the viewport height. */
+.messages-inbox-screen,.messages-inbox,.messages-inbox *{box-sizing:border-box}
 /* TRIST Messages inbox — isolated to the inbox route */
 .app-shell.trist-inbox-active>.topbar,
 .app-shell.trist-inbox-active>.bottom-nav{display:none!important}
