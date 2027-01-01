@@ -117,7 +117,7 @@ async function transcribeVoice(storage, fileId, log) {
   if (!uploaded.ok) throw new Error("Gemini could not receive the voice recording (" + uploaded.status + ").");
   let remoteFile = await uploaded.json();
   let fileData = remoteFile.file || remoteFile;
-  for (let attempt = 0; fileData.state === "PROCESSING" && attempt < 30; attempt++) {
+  for (let attempt = 0; fileData.state === "PROCESSING" && attempt < 600; attempt++) {
     await new Promise(resolve => setTimeout(resolve, 1000));
     const poll = await fetch("https://generativelanguage.googleapis.com/v1beta/" + fileData.name + "?key=" + encodeURIComponent(apiKey));
     if (!poll.ok) throw new Error("Gemini audio processing status could not be checked.");
