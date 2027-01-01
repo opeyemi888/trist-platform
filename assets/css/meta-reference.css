@@ -303,7 +303,7 @@ h1,h2,h3{font-family:Inter,"DM Sans",sans-serif;color:var(--trist-ink);letter-sp
 .drawer-link svg{width:19px;height:19px;flex:none}
 .drawer-link>span:nth-of-type(1){flex:1}
 .drawer-badge{padding:4px 7px;border-radius:20px;background:#EEF4F0;color:#60746A;font-size:9px;font-weight:750}
-.drawer-escrow-card{display:flex;align-items:center;gap:10px;margin:0 14px 12px;padding:12px;border:1px solid #F0D9A8;border-radius:14px;background:#FFF7E8;color:#76551A;text-decoration:none}
+.drawer-mode-tabs{display:flex;gap:4px;margin:10px 14px 4px;padding:4px;border:1px solid var(--trist-line);border-radius:12px;background:#F0F3F1}.drawer-mode-tabs>*{flex:1;display:grid;place-items:center;min-height:38px;border:0;border-radius:9px;background:transparent;color:var(--trist-muted);font:700 12px Inter,sans-serif;text-decoration:none}.drawer-mode-tabs .is-active{background:#fff;color:var(--trist-green);box-shadow:0 1px 5px #10201b10}.drawer-mode-tabs button{cursor:pointer}.drawer-escrow-card{display:flex;align-items:center;gap:10px;margin:0 14px 12px;padding:12px;border:1px solid #D8EDE4;border-radius:14px;background:var(--trist-mint);color:var(--trist-green);text-decoration:none}
 .drawer-escrow-icon{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;background:#FCEBC9;font-weight:900}
 .drawer-escrow-card>span:nth-child(2){display:flex;min-width:0;flex:1;flex-direction:column;gap:4px}
 .drawer-escrow-card b{font-size:10px}
