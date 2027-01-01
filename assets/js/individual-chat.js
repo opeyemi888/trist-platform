@@ -21,7 +21,7 @@ async function mount(root,client,user,id){
   proposal=(proposalData.proposals||[]).find(x=>x.status!=="cancelled")||null;
   project=(projectData.projects||[]).find(x=>x.conversation_id===id)||null;
  }
- const serviceKnown=demo||!!(conversation&&(conversation.service_id||conversation.subject));
+ const serviceKnown=demo||!!(conversation&&conversation.service_id);
  const initials=peerName.trim().split(/\s+/).map(x=>x[0]).slice(0,2).join("").toUpperCase();
  const avatar=peerAvatar?'<img src="'+esc(peerAvatar)+'" alt="">':'<span>'+esc(initials||"T")+'</span>';
  const online=!demo&&conversation?.peer_is_online===true;
