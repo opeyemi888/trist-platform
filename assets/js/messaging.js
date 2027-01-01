@@ -4,14 +4,18 @@ async function mount(root,client,user){
  const params=new URLSearchParams(location.search);
  if(params.get("conversation"))return mountConversation(root,client,user);
  const shell=root.closest(".app-shell");
- if(shell)shell.classList.add("trist-inbox-active");
+ if(shell){
+  shell.classList.add("trist-inbox-active");
+  shell.classList.remove("drawer-open");
+  const drawer=shell.querySelector(".dashboard-drawer");
+  if(drawer)drawer.setAttribute("aria-hidden","true");
+ }
  root.classList.add("messages-inbox-screen");
  const isProvider=location.pathname.includes("provider-coming-soon");
- const accountHref=isProvider?"?view=account":"?view=profile";
- const notificationHref=isProvider?"?view=account":"?view=notifications";
+ const profileHref=isProvider?"?view=profile":"?view=profile";
  const demoItems=[
-  {id:"demo-adaeze-obi",name:"Adaeze Obi",preview:"I can deliver the first logo concepts on Friday.",time:"10:42",unread:2,projectLabel:"Logo design · Agreement ready",avatar:"https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&h=160&q=85",isDemo:true,isActive:true},
-  {id:"demo-tunde-bello",name:"Tunde Bello",preview:"Please confirm the website pages you need.",time:"Yesterday",unread:0,projectLabel:"Website design · Discussing scope",avatar:"https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=160&h=160&q=85",isDemo:true,isActive:true}
+  {id:"demo-adaeze-obi",name:"Adaeze Obi",service:"Logo design for Yemzy Technology",preview:"I have uploaded the first preview",time:"10:24 AM",unread:2,status:"Escrow funded",avatar:"https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=180&h=180&q=88",isDemo:true,isActive:true},
+  {id:"demo-tunde-bello",name:"Tunde Bello",service:"Website for Yemzy Technology",preview:"The homepage is ready for review",time:"9:41 AM",unread:0,status:"Agreement pending",avatar:"https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=180&h=180&q=88",isDemo:true,isActive:true}
  ];
  const dismissedKey="trist-dismissed-demo-conversations";
  const readDismissed=()=>{try{const value=JSON.parse(localStorage.getItem(dismissedKey)||"[]");return Array.isArray(value)?value:[];}catch(_){return[];}};
@@ -20,29 +24,30 @@ async function mount(root,client,user){
    '<header class="messages-brandbar">'+
     '<a class="messages-brand" href="'+(isProvider?"../provider-coming-soon/":"../marketplace/")+'" aria-label="TRIST home"><img src="../assets/trist-logo.svg" alt="TRIST"></a>'+
     '<div class="messages-brand-actions">'+
-     '<a class="messages-icon-link" href="'+notificationHref+'" aria-label="Notifications" title="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></a>'+
-     '<a class="messages-icon-link messages-account-link" href="'+accountHref+'" aria-label="Account" title="Account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></a>'+
+     '<button class="messages-icon-link" type="button" data-focus-search aria-label="Search conversations" title="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>'+
+     '<a class="messages-icon-link" href="?view=market" aria-label="New message" title="New message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></a>'+
     '</div>'+
    '</header>'+
-   '<section class="messages-heading"><div><h1>Messages</h1><p>Chat naturally. Trist helps turn agreements into projects.</p></div><a class="messages-new-button" href="?view=market">New <span aria-hidden="true">＋</span></a></section>'+
+   '<section class="messages-heading"><h1>Messages</h1><p>Talk to the people you\'re working with.</p></section>'+
    '<label class="messages-search-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="messages-inbox-search" type="search" placeholder="Search conversations" autocomplete="off" aria-label="Search conversations"></label>'+
    '<div class="messages-filter-tabs" role="tablist" aria-label="Filter conversations">'+
     '<button class="is-active" type="button" role="tab" aria-selected="true" data-filter="all">All</button>'+
     '<button type="button" role="tab" aria-selected="false" data-filter="unread">Unread</button>'+
-    '<button type="button" role="tab" aria-selected="false" data-filter="projects">Projects</button>'+
+    '<button type="button" role="tab" aria-selected="false" data-filter="projects">Active Projects</button>'+
     '<button type="button" role="tab" aria-selected="false" data-filter="archived">Archived</button>'+
    '</div>'+
-   '<div class="messages-conversation-list" id="messages-conversation-list" aria-live="polite"><div class="messages-loading">Loading your conversations…</div></div>'+
+   '<div class="messages-conversation-list" id="messages-conversation-list" aria-live="polite"><div class="messages-loading">Loading conversations…</div></div>'+
    '<nav class="messages-bottom-nav" aria-label="Main navigation">'+
-    '<a href="?view=home" data-nav="home"><span class="nav-symbol">⌂</span><span>Home</span></a>'+
-    '<a href="?view=market" data-nav="market"><span class="nav-symbol">⌕</span><span>Explore</span></a>'+
-    '<a class="is-active" href="?view=chat" data-nav="chat" aria-current="page"><span class="nav-symbol">▤</span><span>Messages</span></a>'+
-    '<a href="?view=projects" data-nav="projects"><span class="nav-symbol">▣</span><span>Projects</span></a>'+
-    '<a href="'+accountHref+'" data-nav="account"><span class="nav-symbol">◉</span><span>Account</span></a>'+
+    '<a href="?view=home" data-nav="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></a>'+
+    '<a href="?view=market" data-nav="market"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><span>Explore</span></a>'+
+    '<a href="?view=projects" data-nav="projects"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M8 5V3h8v2M3 10h18"/></svg><span>Projects</span></a>'+
+    '<a class="is-active" href="?view=chat" data-nav="chat" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l1.8-3A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h8M8 14h5"/></svg><span>Messages</span></a>'+
+    '<a href="'+profileHref+'" data-nav="profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Profile</span></a>'+
    '</nav>'+
   '</div>';
  const list=root.querySelector("#messages-conversation-list");
  const search=root.querySelector("#messages-inbox-search");
+ const focusSearch=root.querySelector("[data-focus-search]");
  const filterButtons=[...root.querySelectorAll("[data-filter]")];
  let realConversations=[],demoVisible=[],activeFilter="all",profileByOwner=new Map(),messageByConversation=new Map(),proposalByConversation=new Map(),projectByConversation=new Map();
  const dateLabel=value=>{
@@ -59,59 +64,88 @@ async function mount(root,client,user){
  const avatarMarkup=(name,fileId,online)=>{
   let image="";
   if(fileId){try{image=String(new Appwrite.Storage(client).getFileView({bucketId:"trist-provider-proof",fileId}));}catch(_){}}
-  return '<span class="messages-avatar">'+(image?'<img src="'+esc(image)+'" alt="" loading="lazy">':'<span>'+esc(initials(name))+'</span>')+(online?'<i class="messages-online-dot" aria-label="Online"></i>':"")+'</span>';
+  return '<span class="messages-avatar">'+(image?'<img src="'+esc(image)+'" alt="" loading="lazy">':'<span class="messages-avatar-fallback">'+esc(initials(name))+'</span>')+(online?'<i class="messages-online-dot" aria-label="Online"></i>':"")+'</span>';
  };
  const statusFor=c=>{
   const project=projectByConversation.get(c.$id),proposal=proposalByConversation.get(c.$id);
-  if(project)return "Project · "+humanStatus(project.status||"");
-  if(proposal)return "Agreement · "+humanStatus(proposal.status||"");
-  if(c.project_id)return "Project";
-  return "";
+  if(project){
+   if(project.payment_verified===true||String(project.payment_status||"").toLowerCase()==="verified")return"Escrow funded";
+   return project.status?"Project · "+humanStatus(project.status):"";
+  }
+  if(proposal){
+   const status=String(proposal.status||"").toLowerCase();
+   if(proposal.payment_verified===true||String(proposal.payment_status||"").toLowerCase()==="verified")return"Escrow funded";
+   if(status==="awaiting_acceptance")return"Agreement pending";
+   if(status==="awaiting_payment")return"Payment pending";
+   if(status==="active")return"Project active";
+   return proposal.status?"Agreement · "+humanStatus(proposal.status):"";
+  }
+  return"";
  };
  const isUnread=c=>Number(c.unread_count??c.unreadCount??0)>0||c.has_unread===true;
  const isArchived=c=>String(c.status||"").toLowerCase()==="archived"||c.is_archived===true;
  const hasProject=c=>!!(c.project_id||projectByConversation.has(c.$id)||proposalByConversation.has(c.$id));
  const cardMarkup=c=>{
   const demo=!!c.isDemo;
-  const label=demo?c.projectLabel:statusFor(c);
-  const time=demo?c.time:dateLabel(messageByConversation.get(c.$id)?.$createdAt);
-  const preview=demo?c.preview:(messageByConversation.get(c.$id)?.body||"No messages yet.");
+  const proposal=demo?null:proposalByConversation.get(c.$id);
+  const project=demo?null:projectByConversation.get(c.$id);
+  const service=demo?c.service:(project?.title||proposal?.title||c.subject||"");
+  const message=demo?null:messageByConversation.get(c.$id);
+  const preview=demo?c.preview:(message?.body||"");
+  const time=demo?c.time:dateLabel(message?.$createdAt||c.$updatedAt||c.$createdAt);
   const unreadCount=demo?Number(c.unread||0):Number(c.unread_count??c.unreadCount??0);
   const unread=demo?unreadCount>0:isUnread(c);
-  const name=c.name||c.subject||"Conversation";
-  const peerProfile=profileByOwner.get((c.participant_ids||[]).find(id=>id!==user.$id))||{};
-  const avatar=demo?'<span class="messages-avatar"><img src="'+esc(c.avatar)+'" alt="" loading="lazy">'+(c.isActive?'<i class="messages-online-dot" aria-label="Online"></i>':"")+'</span>':avatarMarkup(name,peerProfile.avatar_file_id,c.is_online===true||c.peer_is_online===true);
+  const name=demo?c.name:(c.name||c.peer_name||c.other_participant_name||"TRIST member");
+  const peerId=(c.participant_ids||[]).find(id=>id!==user.$id);
+  const peerProfile=profileByOwner.get(peerId)||{};
+  const avatar=demo
+   ?'<span class="messages-avatar"><img src="'+esc(c.avatar)+'" alt="'+esc(c.name)+' demo profile" loading="eager" referrerpolicy="no-referrer">'+(c.isActive?'<i class="messages-online-dot" aria-label="Active"></i>':"")+'</span>'
+   :avatarMarkup(name,peerProfile.avatar_url?null:peerProfile.avatar_file_id,c.is_online===true||c.peer_is_online===true);
+  const status=demo?c.status:statusFor(c);
   const unreadBadge=unreadCount>0?'<span class="messages-unread-badge">'+esc(unreadCount>99?"99+":unreadCount)+'</span>':(unread?'<i class="messages-unread-dot" aria-label="Unread"></i>':"");
-  const content='<span class="messages-card-avatar">'+avatar+'</span><span class="messages-card-copy"><span class="messages-card-title"><b>'+esc(name)+'</b>'+(demo?'<span class="messages-demo-tag">DEMO</span>':"")+'</span><span class="messages-preview">'+esc(preview)+'</span>'+(label?'<span class="messages-project-pill">'+esc(label)+'</span>':"")+'</span><span class="messages-card-meta">'+(time?'<time>'+esc(time)+'</time>':"")+unreadBadge+(demo?'<button class="messages-demo-dismiss" type="button" data-dismiss="'+esc(c.id)+'" aria-label="Dismiss '+esc(name)+' demo" title="Dismiss demo">×</button>':"")+'</span>';
-  return demo?'<article class="messages-conversation-card is-demo" aria-label="'+esc(name)+' demo preview">'+content+'</article>':'<a class="messages-conversation-card" href="?view=chat&conversation='+encodeURIComponent(c.$id)+'" aria-label="Open conversation with '+esc(name)+'">'+content+'</a>';
+  const content=
+   '<span class="messages-card-avatar">'+avatar+'</span>'+
+   '<span class="messages-card-copy">'+
+    '<span class="messages-card-title"><b>'+esc(name)+'</b>'+(demo?'<span class="messages-demo-tag">DEMO</span>':"")+'</span>'+
+    (service?'<span class="messages-project-title">'+esc(service)+'</span>':"")+
+    (preview?'<span class="messages-preview">'+esc(preview)+'</span>':"")+
+    (status?'<span class="messages-project-pill">'+esc(status)+'</span>':"")+
+   '</span>'+
+   '<span class="messages-card-meta">'+(time?'<time>'+esc(time)+'</time>':"")+unreadBadge+(demo?'<button class="messages-demo-dismiss" type="button" data-dismiss="'+esc(c.id)+'" aria-label="Dismiss '+esc(name)+' demo" title="Dismiss demo">×</button>':"")+'</span>';
+  return demo
+   ?'<article class="messages-conversation-card is-demo '+(unread?"has-unread":"")+'" aria-label="'+esc(name)+' demo preview">'+content+'</article>'
+   :'<a class="messages-conversation-card" href="?view=chat&conversation='+encodeURIComponent(c.$id)+'" aria-label="Open conversation with '+esc(name)+'">'+content+'</a>';
  };
  const render=()=>{
   let items=realConversations.length?realConversations:demoVisible;
   if(activeFilter==="unread")items=items.filter(c=>isUnread(c));
-  if(activeFilter==="projects")items=items.filter(c=>realConversations.length?hasProject(c):!!c.projectLabel);
+  if(activeFilter==="projects")items=items.filter(c=>realConversations.length?hasProject(c):!!c.service);
   if(activeFilter==="archived")items=items.filter(c=>!c.isDemo&&isArchived(c));
   const term=String(search.value||"").trim().toLowerCase();
   if(term)items=items.filter(c=>{
-   const name=c.name||c.subject||"";
+   const name=c.isDemo?c.name:(c.name||c.peer_name||c.other_participant_name||"");
    const preview=c.isDemo?c.preview:(messageByConversation.get(c.$id)?.body||"");
-   return(name+" "+preview).toLowerCase().includes(term);
+   const service=c.isDemo?c.service:(projectByConversation.get(c.$id)?.title||proposalByConversation.get(c.$id)?.title||c.subject||"");
+   return(name+" "+service+" "+preview).toLowerCase().includes(term);
   });
-  if(items.length){list.innerHTML=items.map(cardMarkup).join("");}
+  if(items.length)list.innerHTML=items.map(cardMarkup).join("");
   else{
-   const title=activeFilter==="unread"?"No unread conversations":activeFilter==="projects"?"No project conversations yet":activeFilter==="archived"?"No archived conversations":"No conversations yet";
+   const title=activeFilter==="unread"?"No unread conversations":activeFilter==="projects"?"No active project conversations yet":activeFilter==="archived"?"No archived conversations":"No conversations yet";
    list.innerHTML='<div class="messages-empty-state"><span class="messages-empty-icon">✉</span><b>'+title+'</b><p>'+(realConversations.length?"Your conversations will appear here when there is something to show.":"Start a conversation with a provider to see it here.")+'</p>'+(activeFilter==="all"&&!realConversations.length?'<a href="?view=market">Explore services</a>':"")+'</div>';
   }
   list.querySelectorAll("[data-dismiss]").forEach(button=>button.addEventListener("click",()=>{
-   const id=button.dataset.dismiss;const next=readDismissed();if(!next.includes(id))next.push(id);
+   const id=button.dataset.dismiss,next=readDismissed();if(!next.includes(id))next.push(id);
    try{localStorage.setItem(dismissedKey,JSON.stringify(next));}catch(_){}
    demoVisible=demoVisible.filter(item=>item.id!==id);render();
   }));
  };
  const load=async()=>{
-  list.innerHTML='<div class="messages-loading">Loading your conversations…</div>';
+  list.innerHTML='<div class="messages-loading">Loading conversations…</div>';
   try{
    const result=await call(client,"list");
-   realConversations=(result.conversations||[]).filter(c=>Array.isArray(c.participant_ids)&&c.participant_ids.includes(user.$id));
+   const returned=result.conversations||[];
+   const seenIds=new Set();
+   realConversations=returned.filter(c=>Array.isArray(c.participant_ids)&&c.participant_ids.includes(user.$id)&&c.$id&&!seenIds.has(c.$id)&&seenIds.add(c.$id));
    demoVisible=realConversations.length?[]:demoItems.filter(item=>!readDismissed().includes(item.id));
    messageByConversation=new Map();proposalByConversation=new Map();projectByConversation=new Map();profileByOwner=new Map();
    if(realConversations.length){
@@ -134,7 +168,7 @@ async function mount(root,client,user){
      const peer=(c.participant_ids||[]).find(id=>id!==user.$id),profile=profileByOwner.get(peer)||{};
      const subject=String(c.subject||"");
      const generic=["service enquiry","provider collaboration","conversation"].includes(subject.toLowerCase());
-     return {...c,name:profile.display_name||profile.full_name||profile.name||(!generic?subject:"")||"TRIST member"};
+     return {...c,name:profile.display_name||profile.full_name||profile.name||c.peer_name||c.other_participant_name||(!generic?"TRIST member":"TRIST member")};
     });
    }
    render();
@@ -149,6 +183,7 @@ async function mount(root,client,user){
   render();
  }));
  search.addEventListener("input",render);
+ if(focusSearch)focusSearch.onclick=()=>search.focus();
  await load();
  if(client.subscribe)try{client.subscribe("tablesdb.trist_marketplace.tables.messages.rows",()=>load());}catch(_){}
 }
