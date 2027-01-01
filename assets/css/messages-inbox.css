@@ -80,3 +80,58 @@
  .messages-project-title{font-size:11px}
  .messages-preview{font-size:11px}
 }
+
+
+/* Compact WhatsApp-style polish — inbox only */
+.messages-inbox{padding-left:16px!important;padding-right:16px!important;padding-bottom:calc(78px + env(safe-area-inset-bottom))!important}
+.messages-brandbar{display:flex!important;height:60px!important;min-height:60px!important;border-bottom:1px solid #E7EEEA!important}
+.messages-brand img{width:104px!important;max-height:34px!important}
+.messages-brand-actions{gap:8px!important}
+.messages-icon-link{width:38px!important;height:38px!important;border-color:#E1E8E3!important;box-shadow:none!important}
+.messages-icon-link svg{width:19px!important;height:19px!important}
+.messages-heading{padding:17px 0 13px!important}
+.messages-heading h1{font-size:40px!important;line-height:1.04!important}
+.messages-heading p{margin-top:6px!important;font-size:14px!important;line-height:1.35!important}
+.messages-search-box{height:50px!important;min-height:50px!important;padding:0 14px!important;border-radius:15px!important;box-shadow:none!important}
+.messages-search-box input{font-size:14px!important}
+.messages-filter-tabs{gap:8px!important;padding:12px 0 11px!important}
+.messages-filter-tabs button{min-height:38px!important;height:38px!important;padding:0 16px!important;font-size:13px!important;font-weight:650!important}
+.messages-filter-tabs button.is-active,
+.messages-filter-tabs button.is-active:hover,
+.messages-filter-tabs button[aria-selected="true"]{background:#0B6B57!important;border-color:#0B6B57!important;color:#FFFFFF!important}
+.messages-filter-tabs button:not(.is-active){background:#FFFFFF!important;color:#30433B!important;border-color:#DCE5DF!important}
+.messages-conversation-list{gap:8px!important}
+.messages-conversation-card{grid-template-columns:54px minmax(0,1fr) 54px!important;gap:10px!important;min-height:96px!important;height:auto!important;padding:10px 12px!important;border-radius:18px!important;border:1px solid #E5ECE7!important;background:#FFFFFF!important;box-shadow:0 1px 2px rgba(16,32,27,.025)!important;align-items:center!important}
+.messages-conversation-card.has-unread{background:#F2FAF6!important;border-color:#DCEDE4!important}
+.messages-card-avatar,.messages-avatar,.messages-avatar>img,.messages-avatar-fallback{width:54px!important;height:54px!important;min-width:54px!important}
+.messages-avatar{font-size:14px!important}
+.messages-online-dot{width:13px!important;height:13px!important;border-width:2px!important;right:0!important;bottom:0!important}
+.messages-card-copy{gap:2px!important;align-self:center!important;min-width:0!important}
+.messages-card-title{gap:6px!important;min-height:18px!important}
+.messages-card-title>b{font-size:15.5px!important;line-height:1.2!important;font-weight:750!important}
+.messages-demo-tag{padding:2px 5px!important;font-size:8px!important}
+.messages-project-title{font-size:13px!important;line-height:1.22!important;font-weight:650!important}
+.messages-preview{font-size:13px!important;line-height:1.22!important;color:#718078!important}
+.messages-project-pill{margin-top:4px!important;padding:3px 8px!important;font-size:10.5px!important;line-height:1.15!important;font-weight:700!important;border-radius:999px!important}
+.messages-card-meta{height:auto!important;min-height:0!important;gap:7px!important;align-self:start!important;padding-top:1px!important}
+.messages-card-meta time{font-size:11px!important;line-height:1.2!important}
+.messages-unread-badge{min-width:19px!important;height:19px!important;padding:0 5px!important;font-size:10px!important}
+.messages-unread-dot{width:8px!important;height:8px!important}
+.messages-demo-dismiss{position:absolute!important;right:10px!important;bottom:7px!important;width:18px!important;height:18px!important;margin:0!important;font-size:14px!important;background:#EDF3EF!important}
+.messages-bottom-nav{padding:6px 8px calc(6px + env(safe-area-inset-bottom))!important}
+.messages-bottom-nav a{gap:3px!important;padding:2px 0!important;font-size:9px!important}
+.messages-bottom-nav svg{width:19px!important;height:19px!important}
+@media(max-width:430px){
+ .messages-inbox{padding-left:16px!important;padding-right:16px!important}
+ .messages-heading{padding-top:17px!important;padding-bottom:13px!important}
+ .messages-heading h1{font-size:40px!important}
+ .messages-conversation-card{grid-template-columns:54px minmax(0,1fr) 50px!important;gap:9px!important;min-height:96px!important;padding:10px 12px!important}
+ .messages-card-avatar,.messages-avatar,.messages-avatar>img,.messages-avatar-fallback{width:54px!important;height:54px!important;min-width:54px!important}
+ .messages-card-title>b{font-size:15.5px!important}
+ .messages-project-title,.messages-preview{font-size:12.5px!important}
+}
+@media(max-width:360px){
+ .messages-inbox{padding-left:12px!important;padding-right:12px!important}
+ .messages-conversation-card{grid-template-columns:50px minmax(0,1fr) 46px!important;gap:8px!important;padding:9px 10px!important}
+ .messages-card-avatar,.messages-avatar,.messages-avatar>img,.messages-avatar-fallback{width:50px!important;height:50px!important;min-width:50px!important}
+}
