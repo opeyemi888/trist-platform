@@ -722,6 +722,17 @@ export default async ({ req, res, log, error }) => {
       const providerByOwner = new Map(
         (providerRows.rows || []).map(profile => [profile.owner_id, profile])
       );
+      const serviceIds = [...new Set(conversations.map(row => row.service_id).filter(Boolean))];
+      const serviceRows = serviceIds.length
+        ? await db.listRows({
+            databaseId: DATABASE_ID,
+            tableId: SERVICES,
+            queries: [Query.equal("$id", serviceIds), Query.limit(100)]
+          })
+        : { rows: [] };
+      const serviceById = new Map(
+        (serviceRows.rows || []).map(service => [service.$id, service])
+      );
       const messageRows = conversationIds.length
         ? await db.listRows({
             databaseId: DATABASE_ID,
@@ -751,7 +762,17 @@ export default async ({ req, res, log, error }) => {
       const enriched = await Promise.all(conversations.map(async row => {
         const peerId = (row.participant_ids || []).find(id => id !== userId);
         if (!peerId) return { ...row, unread_count: unreadByConversation.get(row.$id) || 0 };
-        const providerProfile = providerByOwner.get(peerId) || null;
+        const service = row.service_id ? serviceById.get(row.service_id) : null;
+        const providerId = service?.owner_id || null;
+        const peerIsServiceProvider = row.conversation_type === "customer_provider" &&
+          !!providerId && peerId === providerId;
+        // In a customer-provider thread, only the service owner is represented
+        // by provider_profiles. The customer must always use their customer
+        // account identity, even if they also have a provider profile.
+        const providerProfile = peerIsServiceProvider ||
+          row.conversation_type === "provider_collaboration"
+          ? providerByOwner.get(peerId) || null
+          : null;
         let peerUser = null;
         try {
           peerUser = await users.get({ userId: peerId });
@@ -766,9 +787,11 @@ export default async ({ req, res, log, error }) => {
           Number.isFinite(typingUntil) && typingUntil > Date.now();
         return {
           ...row,
-          peer_name: providerProfile?.display_name ||
+          peer_name: (providerProfile?.display_name && peerIsServiceProvider) ||
+            providerProfile?.display_name ||
             prefs.trist_display_name || peerUser?.name || "",
-          peer_avatar_file_id: providerProfile?.avatar_file_id ||
+          peer_avatar_file_id: (providerProfile?.avatar_file_id && peerIsServiceProvider) ||
+            providerProfile?.avatar_file_id ||
             prefs.trist_avatar_file_id || null,
           peer_is_online: peerIsOnline,
           peer_is_typing: peerIsTyping,
