@@ -38,6 +38,8 @@ function showDemo(root){
 }
 function ensureDemoCard(root){
  const list=root.querySelector("#trist-chat-list");
+ const thread=root.querySelector("#trist-chat-thread");
+ if(thread){ensureChatControls(root);const threadObserver=new MutationObserver(()=>ensureChatControls(root));threadObserver.observe(thread,{childList:true,subtree:true});}
  if(!list||list.querySelector('[data-id="demo-adaeze"]'))return;
  const active=root.querySelector('.messages-filter-tabs [data-filter].is-active');
  const search=root.querySelector("#trist-conversation-search");
@@ -49,6 +51,20 @@ function ensureDemoCard(root){
  card.innerHTML='<span class="chat-list-avatar demo-avatar">AO</span><span class="chat-list-copy"><b>Adaeze Obi</b><small>Logo design · Illustrative demo</small></span><span class="chat-demo-pill">DEMO</span>';
  card.addEventListener("click",()=>showDemo(root));
  list.prepend(card);
+}
+function ensureChatControls(root){
+ const thread=root.querySelector("#trist-chat-thread"),box=thread?.querySelector("#trist-message-list"),form=thread?.querySelector("#trist-message-form");
+ if(!thread||!box||thread.querySelector(".chat-demo-project"))return;
+ if(!thread.querySelector(".chat-extra-actions")){
+  const bar=document.createElement("div");bar.className="chat-extra-actions";
+  bar.innerHTML='<span class="chat-extra-label">QUICK ACTIONS</span><button type="button" disabled title="File sharing will be connected later">＋ Attach file</button><button type="button" disabled title="Agreement actions will be connected later">▤ Agreement</button><button type="button" disabled title="Payment actions will be connected later">₦ Payment</button><span class="chat-extra-soon">More actions coming soon</span>';
+  box.parentNode.insertBefore(bar,box);
+ }
+ if(form&&!form.querySelector(".chat-composer-tools")){
+  const tools=document.createElement("div");tools.className="chat-composer-tools";
+  tools.innerHTML='<button type="button" disabled aria-label="Emoji" title="Coming soon">☺</button><button type="button" disabled aria-label="Attach file" title="Coming soon">＋</button>';
+  form.insertBefore(tools,form.querySelector("textarea"));
+ }
 }
 function enhance(root){
  root.classList.add("trist-reference-messaging");
