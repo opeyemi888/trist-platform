@@ -61,9 +61,8 @@ async function mount(root,client,user){
  };
  const humanStatus=value=>String(value||"").replace(/[_-]+/g," ").replace(/\b\w/g,x=>x.toUpperCase());
  const initials=value=>String(value||"T").trim().split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase()||"T";
- const avatarMarkup=(name,fileId,online)=>{
-  let image="";
-  if(fileId){try{image=String(new Appwrite.Storage(client).getFileView({bucketId:"trist-provider-proof",fileId}));}catch(_){}}
+ const avatarMarkup=(name,online,avatarUrl)=>{
+  const image=String(avatarUrl||"");
   return '<span class="messages-avatar">'+(image?'<img src="'+esc(image)+'" alt="" loading="lazy">':'<span class="messages-avatar-fallback">'+esc(initials(name))+'</span>')+(online?'<i class="messages-online-dot" aria-label="Online"></i>':"")+'</span>';
  };
  const statusFor=c=>{
@@ -100,7 +99,7 @@ async function mount(root,client,user){
   const peerProfile=profileByOwner.get(peerId)||{};
   const avatar=demo
    ?'<span class="messages-avatar"><img src="'+esc(c.avatar)+'" alt="'+esc(c.name)+' demo profile" loading="eager" referrerpolicy="no-referrer">'+(c.isActive?'<i class="messages-online-dot" aria-label="Active"></i>':"")+'</span>'
-   :avatarMarkup(name,peerProfile.avatar_url?null:peerProfile.avatar_file_id,c.is_online===true||c.peer_is_online===true);
+   :avatarMarkup(name,c.is_online===true||c.peer_is_online===true,peerProfile.avatar_url);
   const status=demo?c.status:statusFor(c);
   const unreadBadge=unreadCount>0?'<span class="messages-unread-badge">'+esc(unreadCount>99?"99+":unreadCount)+'</span>':(unread?'<i class="messages-unread-dot" aria-label="Unread"></i>':"");
   const content=
