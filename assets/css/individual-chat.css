@@ -416,3 +416,14 @@ body.trist-chat-mode main#trist-chat-root,
  .trist-voice-player{width:min(100%,250px)}
  .trist-voice-player audio{height:34px}
 }
+
+.trist-voice-preview{display:grid;grid-template-columns:1fr;gap:7px;margin:0 0 8px;padding:9px 11px;border:1px solid #cfe5d8;border-radius:13px;background:#fff}
+.trist-voice-preview[hidden]{display:none!important}
+.trist-voice-preview>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.trist-voice-preview b{font-size:11px;color:#0B6B57}
+.trist-voice-preview small{font-size:10px;color:#6e7d75}
+.trist-voice-preview audio{display:block;width:100%;height:36px}
+.trist-voice-preview>div:last-child{display:flex;justify-content:flex-end;gap:7px}
+.trist-voice-preview button{min-height:34px;padding:0 12px;border:1px solid #dbe8e0;border-radius:9px;background:#fff;color:#31463b;font-size:11px;font-weight:650}
+.trist-voice-preview [data-send-voice]{background:#0B6B57;border-color:#0B6B57;color:#fff}
+.trist-voice-preview button:disabled{opacity:.6}
