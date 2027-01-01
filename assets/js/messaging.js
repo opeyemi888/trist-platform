@@ -101,7 +101,7 @@ async function mount(root,client,user){
   const peerProfile=profileByOwner.get(peerId)||{};
   const avatar=demo
    ?'<span class="messages-avatar"><img src="'+esc(c.avatar)+'" alt="'+esc(c.name)+' demo profile" loading="eager" referrerpolicy="no-referrer">'+(c.isActive?'<i class="messages-online-dot" aria-label="Active"></i>':"")+'</span>'
-   :avatarMarkup(name,c.is_online===true||c.peer_is_online===true,peerProfile.avatar_url,peerProfile.avatar_file_id);
+   :avatarMarkup(name,c.is_online===true||c.peer_is_online===true,peerProfile.avatar_url,c.peer_avatar_file_id||peerProfile.avatar_file_id);
   const status=demo?c.status:statusFor(c);
   const unreadBadge=unreadCount>0?'<span class="messages-unread-badge">'+esc(unreadCount>99?"99+":unreadCount)+'</span>':(unread?'<i class="messages-unread-dot" aria-label="Unread"></i>':"");
   const content=
@@ -169,7 +169,7 @@ async function mount(root,client,user){
      const peer=(c.participant_ids||[]).find(id=>id!==user.$id),profile=profileByOwner.get(peer)||{};
      const subject=String(c.subject||"");
      const generic=["service enquiry","provider collaboration","conversation"].includes(subject.toLowerCase());
-     return {...c,name:profile.display_name||profile.full_name||profile.name||c.peer_name||c.other_participant_name||(!generic?"TRIST member":"TRIST member")};
+     return {...c,name:c.peer_name||profile.display_name||profile.full_name||profile.name||c.name||c.other_participant_name||"Name not provided"};
     });
    }
    render();
