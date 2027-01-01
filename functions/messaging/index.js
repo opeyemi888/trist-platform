@@ -697,18 +697,6 @@ export default async ({ req, res, log, error }) => {
       return response(res, { projects: [...byId.values()], proposals: [...proposalById.values()] });
     }
 
-    if (action === "presence_ping") {
-      const currentPrefs = authenticatedUser.prefs || {};
-      await users.updatePrefs({
-        userId,
-        prefs: {
-          ...currentPrefs,
-          trist_presence_last_seen_at: new Date().toISOString()
-        }
-      });
-      return response(res, { ok: true });
-    }
-
     if (action === "list") {
       const result = await db.listRows({
         databaseId: DATABASE_ID,
