@@ -38,18 +38,15 @@ function showDemo(root){
 }
 function ensureDemoCard(root){
  const list=root.querySelector("#trist-chat-list");
- const thread=root.querySelector("#trist-chat-thread");
- if(thread){ensureChatControls(root);const threadObserver=new MutationObserver(()=>ensureChatControls(root));threadObserver.observe(thread,{childList:true,subtree:true});}
- if(!list||list.querySelector('[data-id="demo-adaeze"]'))return;
+ if(!list||list.querySelector('[data-id="demo-adaeza"]'))return;
  const active=root.querySelector('.messages-filter-tabs [data-filter].is-active');
  const search=root.querySelector("#trist-conversation-search");
  const query=(search?.value||"").trim().toLowerCase();
  if(active&&active.dataset.filter!=="all"&&!query)return;
- if(query&&!["adaeze","logo","demo"].some(s=>query.includes(s)))return;
+ if(query&&!["adaeze","logo","demo"].some(s=>s.includes(query)||query.includes(s)))return;
  const card=document.createElement("button");
- card.type="button";card.className="chat-list-item chat-demo-list-item";card.dataset.id="demo-adaeze";
- card.innerHTML='<span class="chat-list-avatar demo-avatar">AO</span><span class="chat-list-copy"><b>Adaeze Obi</b><small>Logo design · Illustrative demo</small></span><span class="chat-demo-pill">DEMO</span>';
- card.addEventListener("click",()=>showDemo(root));
+ card.type="button";card.className="chat-list-item chat-demo-list-item";card.dataset.id="demo-adaeza";
+ card.innerHTML='<span class="chat-list-avatar demo-avatar">AO</span><span class="chat-list-copy"><b>Adaeze Obi</b><small>Demo conversation · Logo design</small></span><span class="chat-list-meta"><time>Demo</time><span class="chat-demo-pill">DEMO</span></span>';
  list.prepend(card);
 }
 function ensureChatControls(root){
@@ -68,21 +65,47 @@ function ensureChatControls(root){
 }
 function enhance(root){
  root.classList.add("trist-reference-messaging");
+ const layout=root.querySelector(".chat-layout"),sidebar=root.querySelector(".chat-sidebar"),main=root.querySelector(".chat-main"),list=root.querySelector("#trist-chat-list"),thread=root.querySelector("#trist-chat-thread");
+ const params=new URLSearchParams(location.search),conversationId=params.get("conversation");
+ const inboxUrl="?view=chat";
+ const showInbox=()=>{if(sidebar)sidebar.hidden=false;if(main)main.hidden=true;if(layout)layout.classList.remove("is-thread-open");};
+ const showConversation=()=>{if(sidebar)sidebar.hidden=true;if(main)main.hidden=false;if(layout)layout.classList.add("is-thread-open");};
+ if(sidebar)sidebar.hidden=!!conversationId;
+ if(main)main.hidden=!conversationId;
+ if(layout&&conversationId)layout.classList.add("is-thread-open");
+ if(layout&&!conversationId)layout.classList.remove("is-thread-open");
  const heading=root.querySelector(".chat-page-heading");
  if(heading&&!heading.querySelector(".chat-new-message")){const btn=document.createElement("button");btn.type="button";btn.className="chat-new-message";btn.disabled=true;btn.textContent="+ New message";btn.title="New conversation flow will be connected later";heading.appendChild(btn);}
- const list=root.querySelector("#trist-chat-list");
  if(list){
   ensureDemoCard(root);
   const observer=new MutationObserver(()=>ensureDemoCard(root));
   observer.observe(list,{childList:true});
   root.querySelectorAll(".messages-filter-tabs [data-filter]").forEach(b=>b.addEventListener("click",()=>setTimeout(()=>ensureDemoCard(root),0)));
   const search=root.querySelector("#trist-conversation-search");
-  if(search)search.addEventListener("input",()=>setTimeout(()=>{list.querySelector('[data-id="demo-adaeze"]')?.remove();ensureDemoCard(root);},0));
+  if(search)search.addEventListener("input",()=>setTimeout(()=>{list.querySelector('[data-id="demo-adaeza"]')?.remove();ensureDemoCard(root);},0));
+  list.addEventListener("click",e=>{
+   const card=e.target.closest("[data-id]");
+   if(!card)return;
+   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+   location.href=inboxUrl+"&conversation="+encodeURIComponent(card.dataset.id);
+  },true);
+ }
+ if(conversationId==="demo-adaeza"){showDemo(root);showConversation();}
+ else if(conversationId){showConversation();}
+ else showInbox();
+ if(thread){
+  thread.addEventListener("click",e=>{
+   const back=e.target.closest("#trist-chat-back");
+   if(back){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();location.href=inboxUrl;}
+  },true);
+  const threadObserver=new MutationObserver(()=>ensureChatControls(root));
+  threadObserver.observe(thread,{childList:true,subtree:true});
+  ensureChatControls(root);
  }
  root.addEventListener("click",e=>{
   const add=e.target.closest("#trist-add-project");
   if(add){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();openSheet(root,false);}
- });
+ },true);
 }
 api.mount=async function(root,client,user){
  const result=await originalMount.call(api,root,client,user);
