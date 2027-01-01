@@ -73,12 +73,12 @@ h1,h2,h3{font-family:Inter,"DM Sans",sans-serif;color:var(--trist-ink);letter-sp
 .customer-dashboard .dashboard-service-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .dashboard-service-card{overflow:hidden;border:1px solid var(--trist-line);border-radius:14px;background:#fff;box-shadow:var(--trist-shadow)}
 .dashboard-service-cover{position:relative;height:auto;aspect-ratio:4/3;background:linear-gradient(135deg,#E8F4ED,#DCEAE3);overflow:hidden}
-.dashboard-service-cover img{opacity:0}
-.dashboard-service-cover:after{content:"SERVICE IMAGE PLACEHOLDER";position:absolute;inset:0;display:grid;place-items:center;color:#779087;font-size:9px;font-weight:800;letter-spacing:.08em}
+.dashboard-service-cover img{opacity:1;display:block;width:100%;height:100%;object-fit:cover;position:relative;z-index:1}
+.dashboard-service-cover:after{content:none}
 .dashboard-service-copy{padding:10px}
 .dashboard-service-copy>b{font-size:12px}
 .dashboard-service-copy p{font-size:10px;line-height:1.45}
-.public-provider-avatar{width:28px;height:28px;border-radius:50%;background:#D9EEE5;opacity:.25}
+.public-provider-avatar{width:28px;height:28px;border-radius:50%;background:#D9EEE5;opacity:1;object-fit:cover}
 .public-provider-identity{display:flex;align-items:center;gap:8px;font-size:10px}
 .marketplace-service-price{font-size:11px;font-weight:700;color:var(--trist-ink)}
 .customer-protection-note{display:flex;gap:12px;margin-top:15px;padding:13px;border:1px solid #D8EDE4;border-radius:14px;background:var(--trist-mint);color:var(--trist-green)}
@@ -121,8 +121,8 @@ h1,h2,h3{font-family:Inter,"DM Sans",sans-serif;color:var(--trist-ink);letter-sp
 .marketplace-listing-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .marketplace-listing-card{border-radius:14px;box-shadow:var(--trist-shadow)}
 .marketplace-square-cover{position:relative;aspect-ratio:4/3;height:auto;min-height:0;background:linear-gradient(135deg,#EAF7F2,#DCEAE3)}
-.marketplace-square-cover img{opacity:0}
-.marketplace-square-cover:after{content:"SERVICE IMAGE PLACEHOLDER";position:absolute;inset:0;display:grid;place-items:center;color:#779087;font-size:9px;font-weight:800;letter-spacing:.08em}
+.marketplace-square-cover img{opacity:1;display:block;width:100%;height:100%;object-fit:cover;position:relative;z-index:1}
+.marketplace-square-cover:after{content:none}
 .marketplace-service-description{display:none}
 .marketplace-service-price{margin:7px 0;font-size:11px}
 .marketplace-trust-strip{margin-top:16px;padding:14px;border:1px solid #D8EDE4;border-radius:14px;background:var(--trist-mint)}
@@ -178,7 +178,7 @@ h1,h2,h3{font-family:Inter,"DM Sans",sans-serif;color:var(--trist-ink);letter-sp
 .account-menu{display:grid;gap:0}
 .profile-photo-editor{display:flex;align-items:center;gap:14px;padding:16px 0;border-bottom:1px solid var(--trist-line)}
 .profile-photo-preview{width:76px;height:76px;flex:none;border-radius:50%;background:var(--trist-mint);overflow:hidden;display:grid;place-items:center;color:var(--trist-green)}
-.profile-photo-preview img{opacity:0}
+.profile-photo-preview img{opacity:1;display:block;width:100%;height:100%;object-fit:cover}
 .account-menu-item{padding:13px;border-bottom:1px solid var(--trist-line)}
 .profile-row{min-height:48px;padding:12px 0;border-bottom:1px solid var(--trist-line);font-size:12px}
 .profile-row>b{font-weight:650}
@@ -356,3 +356,27 @@ h1,h2,h3{font-family:Inter,"DM Sans",sans-serif;color:var(--trist-ink);letter-sp
 .project-detail-cover{background:#F7F9F8;border-bottom:1px solid var(--trist-line);color:#788A81;font-weight:600;letter-spacing:0}
 .delivery-preview-placeholder{background:#F7F9F8;border-style:solid;border-color:var(--trist-line);color:#788A81;font-weight:600;letter-spacing:0}
 .chat-list-item:before,.chat-list-item:after{display:none}
+
+/* Original TRIST illustrative demo imagery — dismissible without affecting account data. */
+.trist-demo-section{margin:16px 0;padding:16px;border:1px solid var(--trist-line);border-radius:16px;background:#fff;box-shadow:var(--trist-shadow)}
+.trist-demo-section .dashboard-section-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+.trist-demo-section .dashboard-section-heading h2{margin:0;font-size:17px}
+.trist-demo-section .dashboard-section-heading p{margin:4px 0 0;font-size:11px;color:var(--trist-muted)}
+.trist-demo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.trist-demo-card{min-width:0;overflow:hidden;border:1px solid var(--trist-line);border-radius:13px;background:#fff}
+.trist-demo-image-wrap{position:relative;aspect-ratio:4/3;background:var(--trist-mint);overflow:hidden}
+.trist-demo-image-wrap img{display:block;width:100%;height:100%;object-fit:cover}
+.trist-demo-tag{position:absolute;left:8px;bottom:8px;padding:5px 8px;border-radius:20px;background:rgba(255,255,255,.94);color:var(--trist-green);font-size:9px;font-weight:800}
+.trist-demo-dismiss{position:absolute;right:7px;top:7px;display:grid;place-items:center;width:27px;height:27px;min-height:27px;padding:0;border:1px solid rgba(16,32,27,.12);border-radius:50%;background:#fff;color:#263a33;font-size:20px;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.12);cursor:pointer}
+.trist-demo-dismiss:hover{background:#fef0f0;color:#a52828}
+.trist-demo-caption{display:flex;flex-direction:column;gap:3px;padding:9px 10px}
+.trist-demo-caption b{font-size:12px;color:var(--trist-ink)}
+.trist-demo-caption span{font-size:10px;color:var(--trist-muted)}
+.auth-visual-placeholder{display:flex;align-items:center;justify-content:center;gap:8px;height:230px;margin:18px 0 22px;position:relative}
+.auth-visual-placeholder .visual-tile{position:relative;display:block;overflow:hidden;border:0;border-radius:14px;background:#eaf7f2;box-shadow:var(--trist-shadow);height:128px;width:31%;left:auto;top:auto;right:auto;bottom:auto}
+.auth-visual-placeholder .visual-tile:nth-child(1){transform:translateY(-10px);width:34%;height:124px}
+.auth-visual-placeholder .visual-tile:nth-child(2){transform:translateY(12px);width:40%;height:150px;z-index:2}
+.auth-visual-placeholder .visual-tile:nth-child(3){transform:translateY(-3px);width:30%;height:118px}
+.auth-visual-placeholder .visual-tile img{display:block;width:100%;height:100%;object-fit:cover}
+.auth-visual-placeholder .protected-placeholder{right:8px;top:auto;bottom:2px;z-index:3;box-shadow:var(--trist-shadow)}
+@media(max-width:380px){.trist-demo-grid{gap:8px}.trist-demo-section{padding:12px}.trist-demo-caption{padding:8px}.trist-demo-caption b{font-size:11px}}
