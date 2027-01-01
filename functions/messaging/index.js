@@ -960,6 +960,8 @@ export default async ({ req, res, log, error }) => {
       await db.createRow({ databaseId: DATABASE_ID, tableId: "message_edits", rowId: ID.unique(),
         data: { conversation_id: conversation.$id, message_id: message.$id, edited_by: userId, old_body: message.audio_file_id ? (message.transcript_text || "Voice message") : message.body, new_body: "[deleted for everyone]", changed_at: new Date().toISOString() },
         permissions: participantPermissions(conversation.participant_ids) });
+      const pins = await db.listRows({ databaseId: DATABASE_ID, tableId: "message_pins", queries: [Query.equal("message_id", message.$id), Query.limit(10)] });
+      for (const pin of pins.rows || []) await db.deleteRow({ databaseId: DATABASE_ID, tableId: "message_pins", rowId: pin.$id });
       const updated = await db.updateRow({ databaseId: DATABASE_ID, tableId: MESSAGES, rowId: message.$id,
         data: { body: "This message was deleted", deleted_at: new Date().toISOString() } });
       return response(res, { message: updated });
@@ -1038,6 +1040,11 @@ export default async ({ req, res, log, error }) => {
       const text = String(body.text || "").trim();
       if (!text) return response(res, { error: "Write a message first." }, 400);
       if (text.length > 5000) return response(res, { error: "Messages must be 5,000 characters or fewer." }, 400);
+      const replyToId = String(body.replyToId || "");
+      if (replyToId) {
+        const parent = await db.getRow({ databaseId: DATABASE_ID, tableId: MESSAGES, rowId: replyToId });
+        if (parent.conversation_id !== conversation.$id || parent.deleted_at) return response(res, { error: "Reply target is unavailable in this conversation." }, 403);
+      }
       const now = new Date().toISOString();
       const message = await db.createRow({
         databaseId: DATABASE_ID,
@@ -1048,7 +1055,7 @@ export default async ({ req, res, log, error }) => {
           sender_id: userId,
           body: text,
           message_type: "text",
-          reply_to_id: body.replyToId ? String(body.replyToId) : null
+          reply_to_id: replyToId || null
         },
         permissions: participantPermissions(conversation.participant_ids)
       });
