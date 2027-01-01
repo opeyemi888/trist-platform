@@ -111,3 +111,72 @@ body.trist-chat-mode main#trist-chat-root{display:block!important;width:100%;hei
 .trist-payment-card .trist-card-actions{grid-column:2;grid-row:1/3;padding:0}
 .trist-payment-card .trist-card-actions button{min-height:34px;padding:0 10px;font-size:11px}
 .trist-ai-status{min-height:16px;margin:4px 0;color:#60736b;font-size:11px;line-height:1.35}
+
+
+/* Narrow-phone fit: keep the entire chat and composer inside the viewport. */
+body.trist-chat-mode,
+body.trist-chat-mode #app,
+body.trist-chat-mode .app-shell,
+body.trist-chat-mode main#trist-chat-root,
+.trist-individual-chat {
+  width:100%;
+  max-width:100vw;
+  min-width:0;
+  overflow-x:clip;
+}
+.trist-individual-chat,
+.trist-individual-chat * { box-sizing:border-box; min-width:0; }
+.trist-chat-header { width:100%; min-width:0; }
+.trist-chat-person { flex:1 1 0; width:0; min-width:0; }
+.trist-chat-name-row { width:100%; min-width:0; overflow:hidden; }
+.trist-chat-name { flex:0 1 auto; min-width:0; max-width:100%; }
+.trist-chat-status { max-width:100%; }
+.trist-chat-head-action { flex:0 0 32px; }
+.trist-project-strip { max-width:calc(100vw - 16px); min-width:0; }
+.trist-project-copy { flex:1 1 0; width:0; min-width:0; }
+.trist-project-state { flex:0 1 auto; max-width:42%; min-width:0; }
+.trist-chat-thread,
+#tristMessageList,
+.trist-message-row { min-width:0; max-width:100%; }
+.trist-message-row { width:100%; }
+.trist-message-bubble { min-width:0; max-width:calc(100% - 36px); overflow-wrap:anywhere; word-break:normal; }
+.trist-message-row.mine .trist-message-bubble { max-width:88%; }
+.trist-agreement-card,
+.trist-payment-card { width:min(88%, 520px); max-width:100%; min-width:0; }
+.trist-agreement-details div { min-width:0; }
+.trist-agreement-details dt { flex:0 1 36%; min-width:0; }
+.trist-agreement-details dd { flex:1 1 0; min-width:0; overflow-wrap:anywhere; }
+.trist-chat-bottom,
+.trist-chat-bottom-inner,
+.trist-chat-composer { width:100%; max-width:100%; min-width:0; }
+.trist-chat-composer { display:flex; flex-wrap:nowrap; }
+.trist-composer-box { flex:1 1 0; width:0; min-width:0; max-width:100%; overflow:hidden; }
+.trist-composer-box textarea { flex:1 1 0; width:0; min-width:0; max-width:100%; }
+.trist-composer-tool { flex:0 0 30px; width:30px; }
+.trist-send { flex:0 0 44px; }
+.trist-emoji-panel { width:100%; max-width:100%; min-width:0; }
+.trist-emoji-panel emoji-picker { max-width:100%; }
+@media(max-width:380px) {
+  .trist-chat-header { gap:3px; padding-inline:5px; }
+  .trist-chat-back { flex-basis:26px; width:26px; }
+  .trist-chat-person { gap:6px; }
+  .trist-chat-avatar,
+  .trist-chat-avatar img,
+  .trist-chat-avatar>span { width:36px; height:36px; }
+  .trist-chat-name { font-size:14px; }
+  .trist-chat-demo { font-size:7px; padding:2px 4px; }
+  .trist-chat-head-action { flex-basis:29px; width:29px; }
+  .trist-project-strip { width:calc(100% - 14px); gap:6px; padding-inline:7px; }
+  .trist-project-icon { width:30px; height:30px; }
+  .trist-project-state { max-width:38%; font-size:9px; padding-inline:5px; }
+  .trist-chat-thread { padding-inline:8px; }
+  .trist-message-row { gap:5px; }
+  .trist-message-avatar,
+  .trist-message-spacer { width:25px; height:25px; }
+  .trist-message-bubble { max-width:calc(100% - 30px); padding:8px 10px 7px; font-size:14px; }
+  .trist-chat-bottom { padding-inline:6px; }
+  .trist-composer-tool { flex-basis:27px; width:27px; }
+  .trist-composer-box { padding-inline:3px; }
+  .trist-composer-box textarea { font-size:13.5px; }
+  .trist-send { flex-basis:40px; width:40px; height:40px; }
+}
