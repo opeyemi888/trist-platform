@@ -135,3 +135,15 @@
  .messages-conversation-card{grid-template-columns:50px minmax(0,1fr) 46px!important;gap:8px!important;padding:9px 10px!important}
  .messages-card-avatar,.messages-avatar,.messages-avatar>img,.messages-avatar-fallback{width:50px!important;height:50px!important;min-width:50px!important}
 }
+
+/* Final inbox-only corrections: avatar scale, filter shape and visible overflow. */
+.messages-conversation-card{grid-template-columns:56px minmax(0,1fr) 54px!important}
+.messages-card-avatar,.messages-avatar,.messages-avatar>img,.messages-avatar-fallback{width:56px!important;height:56px!important;min-width:56px!important}
+.messages-avatar-fallback{background:#D8F1E7!important;color:#0B6B57!important}
+.messages-filter-tabs{overflow-x:auto!important;flex-wrap:nowrap!important;scrollbar-width:thin!important;scrollbar-color:#B8CBC1 transparent!important;padding-right:16px!important;padding-bottom:8px!important}
+.messages-filter-tabs::-webkit-scrollbar{display:block!important;height:4px!important}
+.messages-filter-tabs::-webkit-scrollbar-track{background:transparent!important}
+.messages-filter-tabs::-webkit-scrollbar-thumb{background:#B8CBC1!important;border-radius:8px!important}
+.messages-filter-tabs button{border-radius:13px!important;flex:0 0 auto!important}
+@media(max-width:430px){.messages-conversation-card{grid-template-columns:56px minmax(0,1fr) 48px!important}.messages-card-avatar,.messages-avatar,.messages-avatar>img,.messages-avatar-fallback{width:56px!important;height:56px!important;min-width:56px!important}}
+@media(max-width:360px){.messages-conversation-card{grid-template-columns:56px minmax(0,1fr) 42px!important;gap:7px!important}.messages-card-avatar,.messages-avatar,.messages-avatar>img,.messages-avatar-fallback{width:56px!important;height:56px!important;min-width:56px!important}}
