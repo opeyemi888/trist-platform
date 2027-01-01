@@ -86,6 +86,63 @@ async function extractProjectTerms(messages, service, subject) {
   }
 }
 
+
+async function transcribeVoice(storage, fileId, log) {
+  const apiKey = process.env.TRIST_GEMINI_API_KEY;
+  if (!apiKey) return { status: "unavailable", transcript: "" };
+  const model = process.env.TRIST_GEMINI_AUDIO_MODEL || "gemini-2.5-flash";
+  const file = await storage.getFile({ bucketId: "trist-provider-proof", fileId });
+  const downloaded = await storage.getFileDownload({ bucketId: "trist-provider-proof", fileId });
+  const bytes = Buffer.from(downloaded);
+  const mimeType = file.mimeType || "audio/webm";
+  const init = await fetch("https://generativelanguage.googleapis.com/upload/v1beta/files?key=" + encodeURIComponent(apiKey), {
+    method: "POST",
+    headers: {
+      "X-Goog-Upload-Protocol": "resumable",
+      "X-Goog-Upload-Command": "start",
+      "X-Goog-Upload-Header-Content-Length": String(bytes.length),
+      "X-Goog-Upload-Header-Content-Type": mimeType,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ file: { display_name: "trist-voice-" + fileId } })
+  });
+  if (!init.ok) throw new Error("Gemini audio upload could not be started (" + init.status + ").");
+  const uploadUrl = init.headers.get("x-goog-upload-url");
+  if (!uploadUrl) throw new Error("Gemini did not return an audio upload URL.");
+  const uploaded = await fetch(uploadUrl, {
+    method: "POST",
+    headers: { "X-Goog-Upload-Offset": "0", "X-Goog-Upload-Command": "upload, finalize", "Content-Length": String(bytes.length) },
+    body: bytes
+  });
+  if (!uploaded.ok) throw new Error("Gemini could not receive the voice recording (" + uploaded.status + ").");
+  let remoteFile = await uploaded.json();
+  let fileData = remoteFile.file || remoteFile;
+  for (let attempt = 0; fileData.state === "PROCESSING" && attempt < 30; attempt++) {
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    const poll = await fetch("https://generativelanguage.googleapis.com/v1beta/" + fileData.name + "?key=" + encodeURIComponent(apiKey));
+    if (!poll.ok) throw new Error("Gemini audio processing status could not be checked.");
+    remoteFile = await poll.json();
+    fileData = remoteFile.file || remoteFile;
+  }
+  if (fileData.state && fileData.state !== "ACTIVE") throw new Error("Gemini could not prepare this recording for transcription.");
+  const result = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(apiKey), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      contents: [{ role: "user", parts: [
+        { text: "Transcribe this TRIST conversation voice note faithfully in the language or languages spoken. Preserve the actual words and meaning; do not summarize, infer unstated facts, or invent missing speech. Mark genuinely unintelligible portions as [unclear]. Return only the transcript." },
+        { file_data: { mime_type: fileData.mimeType || mimeType, file_uri: fileData.uri } }
+      ] }],
+      generationConfig: { temperature: 0.1 }
+    })
+  });
+  if (!result.ok) throw new Error("Gemini transcription failed (" + result.status + ").");
+  const payload = await result.json();
+  const transcript = (payload.candidates?.[0]?.content?.parts || []).map(x => x.text || "").join("").trim();
+  if (!transcript) throw new Error("Gemini returned an empty transcript.");
+  return { status: "completed", transcript: transcript.slice(0, 12000) };
+}
+
 export default async ({ req, res, log, error }) => {
   try {
     const userId = req.headers["x-appwrite-user-id"];
@@ -609,7 +666,7 @@ export default async ({ req, res, log, error }) => {
       const current = (existing.rows || []).find(x => x.status !== "cancelled");
       if (current) return response(res, { proposal: current, reused: true });
       const messageRows = await db.listRows({ databaseId: DATABASE_ID, tableId: MESSAGES, queries: [Query.equal("conversation_id", conversation.$id), Query.orderAsc("$createdAt"), Query.limit(100)] });
-      const messages = (messageRows.rows || []).map(x => ({ sender: x.sender_id === userId ? "current participant" : "other participant", text: x.body, sentAt: x.$createdAt }));
+      const messages = (messageRows.rows || []).filter(x => !x.deleted_at).map(x => ({ sender: x.sender_id === userId ? "current participant" : "other participant", text: x.audio_file_id ? "Voice note transcript: " + (x.transcript_text || "Transcription pending or unavailable.") : x.body, sentAt: x.$createdAt }));
       const extracted = await extractProjectTerms(messages, service, conversation.subject);
       const providerId = service.owner_id;
       const customerId = conversation.participant_ids.find(x => x !== providerId);
@@ -860,16 +917,117 @@ export default async ({ req, res, log, error }) => {
 
     if (action === "messages") {
       const conversation = await getConversation(String(body.conversationId || ""));
-      const result = await db.listRows({
-        databaseId: DATABASE_ID,
-        tableId: MESSAGES,
-        queries: [
-          Query.equal("conversation_id", conversation.$id),
-          Query.orderAsc("$createdAt"),
-          Query.limit(100)
-        ]
-      });
-      return response(res, { messages: result.rows || [] });
+      const result = await db.listRows({ databaseId: DATABASE_ID, tableId: MESSAGES, queries: [
+        Query.equal("conversation_id", conversation.$id), Query.orderAsc("$createdAt"), Query.limit(100)
+      ] });
+      const rows = result.rows || [];
+      const ids = rows.map(x => x.$id);
+      const [reactionRows, pinRows] = await Promise.all([
+        ids.length ? db.listRows({ databaseId: DATABASE_ID, tableId: "message_reactions", queries: [Query.equal("message_id", ids), Query.limit(500)] }) : { rows: [] },
+        db.listRows({ databaseId: DATABASE_ID, tableId: "message_pins", queries: [Query.equal("conversation_id", conversation.$id), Query.limit(100)] })
+      ]);
+      const reactions = reactionRows.rows || [];
+      const pinnedIds = new Set((pinRows.rows || []).map(x => x.message_id));
+      return response(res, { messages: rows.map(m => ({
+        ...m, is_pinned: pinnedIds.has(m.$id),
+        reactions: reactions.filter(r => r.message_id === m.$id).map(r => ({ user_id: r.user_id, emoji: r.emoji }))
+      })) });
+    }
+
+    if (action === "message_edit") {
+      const conversation = await getConversation(String(body.conversationId || ""));
+      const message = await db.getRow({ databaseId: DATABASE_ID, tableId: MESSAGES, rowId: String(body.messageId || "") });
+      if (message.conversation_id !== conversation.$id || message.sender_id !== userId) return response(res, { error: "You can only edit your own messages in this conversation." }, 403);
+      if (message.message_type === "system" || message.audio_file_id || message.deleted_at) return response(res, { error: "This message cannot be edited." }, 409);
+      const nextBody = String(body.text || "").trim();
+      if (!nextBody || nextBody.length > 5000) return response(res, { error: "Edited messages must contain 1–5,000 characters." }, 400);
+      if (nextBody === message.body) return response(res, { message });
+      await db.createRow({ databaseId: DATABASE_ID, tableId: "message_edits", rowId: ID.unique(),
+        data: { conversation_id: conversation.$id, message_id: message.$id, edited_by: userId, old_body: message.body, new_body: nextBody, changed_at: new Date().toISOString() },
+        permissions: participantPermissions(conversation.participant_ids) });
+      const updated = await db.updateRow({ databaseId: DATABASE_ID, tableId: MESSAGES, rowId: message.$id,
+        data: { body: nextBody, edited_at: new Date().toISOString() } });
+      return response(res, { message: updated });
+    }
+
+    if (action === "message_delete") {
+      const conversation = await getConversation(String(body.conversationId || ""));
+      const message = await db.getRow({ databaseId: DATABASE_ID, tableId: MESSAGES, rowId: String(body.messageId || "") });
+      if (message.conversation_id !== conversation.$id || message.sender_id !== userId) return response(res, { error: "You can only delete your own messages for everyone." }, 403);
+      if (message.message_type === "system" || message.deleted_at) return response(res, { error: "This message cannot be deleted." }, 409);
+      const createdAt = Date.parse(message.$createdAt || "");
+      if (!Number.isFinite(createdAt) || Date.now() - createdAt > 60 * 60 * 1000 || createdAt > Date.now() + 60000) return response(res, { error: "Messages can only be deleted for everyone within one hour of sending." }, 409);
+      await db.createRow({ databaseId: DATABASE_ID, tableId: "message_edits", rowId: ID.unique(),
+        data: { conversation_id: conversation.$id, message_id: message.$id, edited_by: userId, old_body: message.audio_file_id ? (message.transcript_text || "Voice message") : message.body, new_body: "[deleted for everyone]", changed_at: new Date().toISOString() },
+        permissions: participantPermissions(conversation.participant_ids) });
+      const updated = await db.updateRow({ databaseId: DATABASE_ID, tableId: MESSAGES, rowId: message.$id,
+        data: { body: "This message was deleted", deleted_at: new Date().toISOString() } });
+      return response(res, { message: updated });
+    }
+
+    if (action === "message_react") {
+      const conversation = await getConversation(String(body.conversationId || ""));
+      const message = await db.getRow({ databaseId: DATABASE_ID, tableId: MESSAGES, rowId: String(body.messageId || "") });
+      if (message.conversation_id !== conversation.$id || message.deleted_at) return response(res, { error: "This message is unavailable." }, 404);
+      const emoji = Array.from(String(body.emoji || "")).slice(0, 4).join("");
+      if (!emoji || emoji.length > 16) return response(res, { error: "Choose a valid emoji reaction." }, 400);
+      const found = await db.listRows({ databaseId: DATABASE_ID, tableId: "message_reactions", queries: [Query.equal("message_id", message.$id), Query.equal("user_id", userId), Query.limit(1)] });
+      let reaction = (found.rows || [])[0] || null;
+      if (reaction?.emoji === emoji) { await db.deleteRow({ databaseId: DATABASE_ID, tableId: "message_reactions", rowId: reaction.$id }); reaction = null; }
+      else if (reaction) reaction = await db.updateRow({ databaseId: DATABASE_ID, tableId: "message_reactions", rowId: reaction.$id, data: { emoji } });
+      else reaction = await db.createRow({ databaseId: DATABASE_ID, tableId: "message_reactions", rowId: ID.unique(),
+        data: { conversation_id: conversation.$id, message_id: message.$id, user_id: userId, emoji }, permissions: participantPermissions(conversation.participant_ids) });
+      const all = await db.listRows({ databaseId: DATABASE_ID, tableId: "message_reactions", queries: [Query.equal("message_id", message.$id), Query.limit(50)] });
+      return response(res, { reactions: all.rows || [], removed: !reaction });
+    }
+
+    if (action === "message_pin") {
+      const conversation = await getConversation(String(body.conversationId || ""));
+      const message = await db.getRow({ databaseId: DATABASE_ID, tableId: MESSAGES, rowId: String(body.messageId || "") });
+      if (message.conversation_id !== conversation.$id || message.deleted_at || message.message_type === "system") return response(res, { error: "This message cannot be pinned." }, 404);
+      const found = await db.listRows({ databaseId: DATABASE_ID, tableId: "message_pins", queries: [Query.equal("conversation_id", conversation.$id), Query.equal("message_id", message.$id), Query.limit(1)] });
+      let pinned = (found.rows || [])[0] || null;
+      if (body.pinned === false) { if (pinned) await db.deleteRow({ databaseId: DATABASE_ID, tableId: "message_pins", rowId: pinned.$id }); pinned = null; }
+      else if (!pinned) pinned = await db.createRow({ databaseId: DATABASE_ID, tableId: "message_pins", rowId: ID.unique(),
+        data: { conversation_id: conversation.$id, message_id: message.$id, pinned_by: userId }, permissions: participantPermissions(conversation.participant_ids) });
+      return response(res, { pinned: !!pinned, messageId: message.$id });
+    }
+
+    if (action === "draft_get" || action === "draft_save" || action === "draft_clear") {
+      const conversation = await getConversation(String(body.conversationId || ""));
+      const found = await db.listRows({ databaseId: DATABASE_ID, tableId: "conversation_drafts", queries: [Query.equal("conversation_id", conversation.$id), Query.equal("user_id", userId), Query.limit(1)] });
+      let draft = (found.rows || [])[0] || null;
+      if (action === "draft_get") return response(res, { draft });
+      if (action === "draft_clear") { if (draft) await db.deleteRow({ databaseId: DATABASE_ID, tableId: "conversation_drafts", rowId: draft.$id }); return response(res, { ok: true }); }
+      const bodyText = String(body.text || "").slice(0, 5000), replyToId = String(body.replyToId || "");
+      if (!bodyText && !replyToId) { if (draft) await db.deleteRow({ databaseId: DATABASE_ID, tableId: "conversation_drafts", rowId: draft.$id }); return response(res, { ok: true, draft: null }); }
+      if (replyToId) { const parent = await db.getRow({ databaseId: DATABASE_ID, tableId: MESSAGES, rowId: replyToId }); if (parent.conversation_id !== conversation.$id) return response(res, { error: "Reply target is outside this conversation." }, 403); }
+      draft = draft ? await db.updateRow({ databaseId: DATABASE_ID, tableId: "conversation_drafts", rowId: draft.$id, data: { body: bodyText, reply_to_id: replyToId || null } })
+        : await db.createRow({ databaseId: DATABASE_ID, tableId: "conversation_drafts", rowId: ID.unique(), data: { conversation_id: conversation.$id, user_id: userId, body: bodyText, reply_to_id: replyToId || null }, permissions: [Permission.read(Role.user(userId)), Permission.update(Role.user(userId)), Permission.delete(Role.user(userId))] });
+      return response(res, { draft });
+    }
+
+    if (action === "audio_send") {
+      const conversation = await getConversation(String(body.conversationId || ""));
+      if (conversation.status !== "open") return response(res, { error: "This conversation is closed." }, 409);
+      const fileId = String(body.fileId || "");
+      if (!fileId) return response(res, { error: "Voice recording file is missing." }, 400);
+      const file = await storage.getFile({ bucketId: "trist-provider-proof", fileId });
+      if (file.size > 50000000 || !/^audio\//i.test(file.mimeType || "")) return response(res, { error: "Choose a supported voice recording under 50 MB." }, 400);
+      const perms = file.$permissions || [];
+      if (!perms.includes(Permission.read(Role.user(userId)))) return response(res, { error: "The uploaded voice recording is not private to this account." }, 403);
+      const duration = Math.max(0, Math.round(Number(body.durationSeconds) || 0));
+      let message = await db.createRow({ databaseId: DATABASE_ID, tableId: MESSAGES, rowId: ID.unique(),
+        data: { conversation_id: conversation.$id, sender_id: userId, body: "Voice message", message_type: "text", audio_file_id: fileId, audio_duration_seconds: duration, transcript_status: "processing" },
+        permissions: participantPermissions(conversation.participant_ids) });
+      try {
+        const transcript = await transcribeVoice(storage, fileId, log);
+        message = await db.updateRow({ databaseId: DATABASE_ID, tableId: MESSAGES, rowId: message.$id, data: { transcript_text: transcript.transcript || null, transcript_status: transcript.status } });
+      } catch (e) {
+        log("Voice transcription unavailable: " + String(e.message || e));
+        message = await db.updateRow({ databaseId: DATABASE_ID, tableId: MESSAGES, rowId: message.$id, data: { transcript_status: "error" } });
+      }
+      return response(res, { message });
     }
 
     if (action === "send") {
@@ -889,7 +1047,8 @@ export default async ({ req, res, log, error }) => {
           conversation_id: conversation.$id,
           sender_id: userId,
           body: text,
-          message_type: "text"
+          message_type: "text",
+          reply_to_id: body.replyToId ? String(body.replyToId) : null
         },
         permissions: participantPermissions(conversation.participant_ids)
       });
