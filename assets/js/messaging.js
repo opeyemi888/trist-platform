@@ -113,7 +113,7 @@ async function mount(root,client,user){
    '</span>'+
    '<span class="messages-card-meta">'+(time?'<time>'+esc(time)+'</time>':"")+unreadBadge+(demo?'<button class="messages-demo-dismiss" type="button" data-dismiss="'+esc(c.id)+'" aria-label="Dismiss '+esc(name)+' demo" title="Dismiss demo">×</button>':"")+'</span>';
   return demo
-   ?'<article class="messages-conversation-card is-demo '+(unread?"has-unread":"")+'" aria-label="'+esc(name)+' demo preview">'+content+'</article>'
+   ?'<article class="messages-conversation-card is-demo '+(unread?"has-unread":"")+'" data-demo-open="'+esc(c.id)+'" role="link" tabindex="0" aria-label="Open '+esc(name)+' demo preview">'+content+'</article>'
    :'<a class="messages-conversation-card" href="?view=chat&conversation='+encodeURIComponent(c.$id)+'" aria-label="Open conversation with '+esc(name)+'">'+content+'</a>';
  };
  const render=()=>{
@@ -133,6 +133,7 @@ async function mount(root,client,user){
    const title=activeFilter==="unread"?"No unread conversations":activeFilter==="projects"?"No active project conversations yet":activeFilter==="archived"?"No archived conversations":"No conversations yet";
    list.innerHTML='<div class="messages-empty-state"><span class="messages-empty-icon">✉</span><b>'+title+'</b><p>'+(realConversations.length?"Your conversations will appear here when there is something to show.":"Start a conversation with a provider to see it here.")+'</p>'+(activeFilter==="all"&&!realConversations.length?'<a href="?view=market">Explore services</a>':"")+'</div>';
   }
+  list.querySelectorAll("[data-demo-open]").forEach(card=>{const openDemo=()=>{location.href="?view=chat&conversation="+encodeURIComponent(card.dataset.demoOpen);};card.addEventListener("click",event=>{if(event.target.closest("[data-dismiss]"))return;openDemo();});card.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();openDemo();}});});
   list.querySelectorAll("[data-dismiss]").forEach(button=>button.addEventListener("click",()=>{
    const id=button.dataset.dismiss,next=readDismissed();if(!next.includes(id))next.push(id);
    try{localStorage.setItem(dismissedKey,JSON.stringify(next));}catch(_){}
