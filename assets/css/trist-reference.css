@@ -314,3 +314,41 @@ a{color:inherit}
 .top-provider-avatar{overflow:hidden}.top-provider-avatar img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}
 .meta-project-detail-hero{position:relative}.meta-project-back{position:absolute;top:18px;left:18px;display:grid;place-items:center;width:38px;height:38px;border:1px solid rgba(255,255,255,.35);border-radius:50%;background:rgba(255,255,255,.13);color:#fff;font-size:28px;line-height:1;text-decoration:none}
 .meta-project-detail-hero>div{padding-top:30px}
+
+
+/* Messaging screen polish — frontend presentation only */
+.trist-reference-messaging{max-width:1180px;margin:0 auto;padding:24px 18px 110px}
+.trist-reference-messaging .chat-page-heading{align-items:center}
+.trist-reference-messaging .chat-page-heading .eyebrow{color:var(--trist-green-800);font-weight:850;letter-spacing:.12em}
+.trist-reference-messaging .chat-page-heading p{max-width:540px;font-size:13px;line-height:1.6}
+.trist-reference-messaging .messages-search{display:flex;align-items:center;gap:10px;max-width:620px}
+.trist-reference-messaging .messages-search input{width:100%;border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important}
+.trist-reference-messaging .chat-layout.trist-chat-inbox{display:grid;grid-template-columns:minmax(290px,360px) minmax(0,1fr);gap:16px;align-items:stretch}
+.trist-reference-messaging .trist-chat-inbox .chat-sidebar{min-width:0}
+.trist-reference-messaging .trist-chat-inbox .chat-main{min-width:0;min-height:580px}
+.trist-reference-messaging .trist-chat-inbox .chat-thread{display:flex;flex-direction:column;height:100%;min-height:580px}
+.trist-reference-messaging .trist-chat-inbox .message-list{flex:1;min-height:280px;overflow:auto}
+.trist-reference-messaging .trist-chat-inbox .chat-thread-head{display:flex;align-items:center;gap:12px}
+.trist-reference-messaging .trist-chat-inbox .chat-contact-copy{min-width:0;flex:1}
+.trist-reference-messaging .trist-chat-inbox #trist-add-project{white-space:nowrap;min-height:42px;padding:0 15px;font-size:12px;font-weight:800}
+.trist-reference-messaging .trist-chat-inbox .chat-list-item{width:100%;text-align:left;cursor:pointer}
+.trist-reference-messaging .trist-chat-inbox .chat-list-item:focus-visible,
+.trist-reference-messaging .trist-chat-inbox button:focus-visible,
+.trist-reference-messaging .trist-chat-inbox a:focus-visible{outline:3px solid rgba(18,128,92,.24);outline-offset:2px}
+.trist-reference-messaging .trist-chat-inbox .chat-empty-state,
+.trist-reference-messaging .trist-chat-inbox .empty-state{margin:auto;padding:32px 20px;text-align:center;color:var(--trist-muted)}
+.trist-reference-messaging .trist-chat-inbox .chat-empty-icon{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 14px;border-radius:18px;background:var(--trist-mint);color:var(--trist-green-800);font-size:25px}
+.trist-reference-messaging .trist-chat-inbox .message-composer{display:flex;align-items:flex-end}
+.trist-reference-messaging .trist-chat-inbox .message-composer textarea{flex:1;min-width:0;resize:none;outline:none}
+.trist-reference-messaging .trist-chat-inbox .message-composer button{flex:0 0 auto;font-weight:800}
+@media(max-width:700px){
+ .trist-reference-messaging{padding:16px 12px 100px}
+ .trist-reference-messaging .chat-layout.trist-chat-inbox{display:block}
+ .trist-reference-messaging .trist-chat-inbox .chat-main{min-height:0}
+ .trist-reference-messaging .trist-chat-inbox .chat-thread{min-height:calc(100dvh - 170px);height:calc(100dvh - 170px)}
+ .trist-reference-messaging .trist-chat-inbox .message-list{min-height:0}
+ .trist-reference-messaging .trist-chat-inbox #trist-add-project{max-width:116px;white-space:normal;line-height:1.2}
+}
+@media(min-width:701px){
+ .trist-reference-messaging .trist-chat-inbox .chat-back-button{display:none}
+}
