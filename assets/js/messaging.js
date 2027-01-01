@@ -153,6 +153,7 @@ async function mount(root,client,user){
       const baseline=new Date().toISOString(),readMap={...(prefs.trist_chat_read_at||{})};
       for(const conversation of returned)if(conversation.$id&&!readMap[conversation.$id])readMap[conversation.$id]=baseline;
       await account.updatePrefs({...prefs,trist_chat_read_at:readMap,trist_unread_tracking_started_at:baseline});
+      for(const conversation of returned)conversation.unread_count=0;
      }
     }catch(_){}
    }
