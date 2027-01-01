@@ -107,3 +107,7 @@
 .trist-reference-messaging .chat-composer-tools{display:flex;gap:5px;align-items:center}
 .trist-reference-messaging .chat-composer-tools button{width:34px;min-width:34px;height:34px;min-height:34px;padding:0;border:1px solid #e6ece8;border-radius:10px;background:#fff;color:#8b9991;font-size:17px}
 @media(max-width:760px){.trist-reference-messaging .chat-extra-actions{gap:6px;padding:9px 10px}.trist-reference-messaging .chat-extra-soon{display:none}.trist-reference-messaging .chat-composer-tools button{width:30px;min-width:30px;height:30px;min-height:30px}}
+
+.trist-reference-messaging .chat-new-message{flex:0 0 auto;min-height:42px;padding:0 15px;border:0;border-radius:12px;background:#0b6b57;color:#fff;font-size:11px;font-weight:800}
+.trist-reference-messaging .chat-new-message:disabled{opacity:.58;cursor:not-allowed}
+@media(max-width:520px){.trist-reference-messaging .chat-page-heading{align-items:flex-start}.trist-reference-messaging .chat-new-message{min-height:38px;padding:0 11px;font-size:10px}}
