@@ -167,8 +167,6 @@ async function mount(root,client,user){
     for(const project of projects.rows||[])if(project.conversation_id)projectByConversation.set(project.conversation_id,project);
     realConversations=realConversations.map(c=>{
      const peer=(c.participant_ids||[]).find(id=>id!==user.$id),profile=profileByOwner.get(peer)||{};
-     const subject=String(c.subject||"");
-     const generic=["service enquiry","provider collaboration","conversation"].includes(subject.toLowerCase());
      return {...c,name:c.peer_name||profile.display_name||profile.full_name||profile.name||c.name||c.other_participant_name||"Name not provided"};
     });
    }
