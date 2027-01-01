@@ -733,6 +733,13 @@ export default async ({ req, res, log, error }) => {
       const serviceById = new Map(
         (serviceRows.rows || []).map(service => [service.$id, service])
       );
+      const providerIds = [...new Set((serviceRows.rows || []).map(service => service.owner_id).filter(Boolean))];
+      const [registrationRows, trustRows] = providerIds.length ? await Promise.all([
+        db.listRows({ databaseId: DATABASE_ID, tableId: "provider_registrations", queries: [Query.equal("owner_id", providerIds), Query.limit(100)] }),
+        db.listRows({ databaseId: DATABASE_ID, tableId: "provider_trust", queries: [Query.equal("owner_id", providerIds), Query.limit(100)] })
+      ]) : [{ rows: [] }, { rows: [] }];
+      const registrationByOwner = new Map((registrationRows.rows || []).map(row => [row.owner_id, row]));
+      const trustByOwner = new Map((trustRows.rows || []).map(row => [row.owner_id, row]));
       const messageRows = conversationIds.length
         ? await db.listRows({
             databaseId: DATABASE_ID,
@@ -773,6 +780,13 @@ export default async ({ req, res, log, error }) => {
           row.conversation_type === "provider_collaboration"
           ? providerByOwner.get(peerId) || null
           : null;
+        const viewerRole = row.conversation_type === "customer_provider" && providerId
+          ? (userId === providerId ? "provider" : "customer")
+          : row.conversation_type === "provider_collaboration" ? "provider" : "customer";
+        const peerRegistration = peerIsServiceProvider ? registrationByOwner.get(peerId) : null;
+        const peerTrust = peerIsServiceProvider ? trustByOwner.get(peerId) : null;
+        const peerIsVerified = !!(peerRegistration?.verification_status === "verified" &&
+          peerTrust?.skill_status === "demonstrated");
         let peerUser = null;
         try {
           peerUser = await users.get({ userId: peerId });
@@ -787,6 +801,9 @@ export default async ({ req, res, log, error }) => {
           Number.isFinite(typingUntil) && typingUntil > Date.now();
         return {
           ...row,
+          viewer_role: viewerRole,
+          peer_role: viewerRole === "customer" ? "provider" : "customer",
+          peer_is_verified: peerIsVerified,
           peer_name: (providerProfile?.display_name && peerIsServiceProvider) ||
             providerProfile?.display_name ||
             prefs.trist_display_name || peerUser?.name || "",
