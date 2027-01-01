@@ -776,12 +776,10 @@ export default async ({ req, res, log, error }) => {
           last_message_at: lastMessageAt.get(row.$id) || row.$updatedAt || row.$createdAt
         };
       }));
-      enriched.sort((a, b) => {
-        const unreadDifference = Number(b.unread_count || 0) - Number(a.unread_count || 0);
-        if (unreadDifference) return unreadDifference;
-        return Date.parse(b.last_message_at || b.$updatedAt || 0) -
-          Date.parse(a.last_message_at || a.$updatedAt || 0);
-      });
+      enriched.sort((a, b) =>
+        Date.parse(b.last_message_at || b.$updatedAt || 0) -
+        Date.parse(a.last_message_at || a.$updatedAt || 0)
+      );
       return response(res, { conversations: enriched });
     }
 
