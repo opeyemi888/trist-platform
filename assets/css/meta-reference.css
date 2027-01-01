@@ -380,3 +380,8 @@ h1,h2,h3{font-family:Inter,"DM Sans",sans-serif;color:var(--trist-ink);letter-sp
 .auth-visual-placeholder .visual-tile img{display:block;width:100%;height:100%;object-fit:cover}
 .auth-visual-placeholder .protected-placeholder{right:8px;top:auto;bottom:2px;z-index:3;box-shadow:var(--trist-shadow)}
 @media(max-width:380px){.trist-demo-grid{gap:8px}.trist-demo-section{padding:12px}.trist-demo-caption{padding:8px}.trist-demo-caption b{font-size:11px}}
+
+/* Uploaded account photos use the same circular avatar geometry as the reference. */
+.topbar-profile-avatar{overflow:hidden}
+.topbar-profile-avatar img,.drawer-user .avatar img,.account-profile-avatar img{display:block;width:100%;height:100%;object-fit:cover;opacity:1;border-radius:inherit}
+.drawer-user .avatar{overflow:hidden;display:grid;place-items:center}
