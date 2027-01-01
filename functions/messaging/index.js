@@ -786,7 +786,7 @@ export default async ({ req, res, log, error }) => {
         const peerRegistration = peerIsServiceProvider ? registrationByOwner.get(peerId) : null;
         const peerTrust = peerIsServiceProvider ? trustByOwner.get(peerId) : null;
         const peerIsVerified = !!(peerRegistration?.verification_status === "verified" &&
-          peerTrust?.identity_status === "verified" && peerTrust?.skill_status === "demonstrated");
+          peerTrust?.skill_status === "demonstrated");
         let peerUser = null;
         try {
           peerUser = await users.get({ userId: peerId });
