@@ -453,3 +453,20 @@ body.trist-chat-mode main#trist-chat-root,
 .trist-agreement-extra>div{display:grid;gap:2px;padding-top:6px;border-top:1px solid #e3eee7}
 .trist-agreement-extra b{font-size:11px;color:#20382c}
 .trist-agreement-extra span{font-size:11px;line-height:1.45;color:#53665b;white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* User-added agreed details inside the AI-assisted project checklist */
+.trist-agreed-details{display:grid;gap:10px;padding:13px;border:1px solid #d8e8df;border-radius:15px;background:#f6fbf8;min-width:0}
+.trist-agreed-details-head strong{display:block;color:#17382b;font-size:13px}
+.trist-agreed-details-head p,.trist-agreed-detail-hint{margin:4px 0 0;color:#687970;font-size:11px;line-height:1.5}
+.trist-agreed-add{min-height:42px;padding:0 12px;border:1px dashed #83b69a;border-radius:11px;background:#fff;color:#0b6b57;font-size:12px;font-weight:800;text-align:left}
+.trist-agreed-detail-editor{display:grid;gap:10px;padding:11px;border:1px solid #dce9e1;border-radius:12px;background:#fff}
+.trist-agreed-detail-editor[hidden]{display:none!important}
+.trist-agreed-detail-editor .trist-sheet-field input,.trist-agreed-detail-editor .trist-sheet-field textarea{background:#fff}
+.trist-agreed-detail-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.trist-agreed-detail-actions button{min-height:42px;border-radius:11px;font-weight:800}
+.trist-agreed-detail-list{display:grid;gap:7px}
+.trist-agreed-detail-item{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:9px 10px;border:1px solid #e0ebe4;border-radius:10px;background:#fff}
+.trist-agreed-detail-item b,.trist-agreed-detail-item small{display:block;overflow-wrap:anywhere}
+.trist-agreed-detail-item b{color:#1d3b2e;font-size:11px}
+.trist-agreed-detail-item small{margin-top:3px;color:#5d6d64;font-size:11px;line-height:1.4}
+.trist-agreed-saved{flex:0 0 auto;color:#18845b;font-size:10px;font-weight:800}
