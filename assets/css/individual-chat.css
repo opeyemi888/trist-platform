@@ -427,3 +427,29 @@ body.trist-chat-mode main#trist-chat-root,
 .trist-voice-preview button{min-height:34px;padding:0 12px;border:1px solid #dbe8e0;border-radius:9px;background:#fff;color:#31463b;font-size:11px;font-weight:650}
 .trist-voice-preview [data-send-voice]{background:#0B6B57;border-color:#0B6B57;color:#fff}
 .trist-voice-preview button:disabled{opacity:.6}
+
+
+/* Extra agreed details captured by participants when AI misses a term. */
+.trist-agreed-details{display:grid;gap:10px;margin:4px 0 14px;padding:13px;border:1px solid var(--chat-line);border-radius:16px;background:#f8fbf9}
+.trist-agreed-details-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.trist-agreed-details-head h3{margin:0;color:var(--chat-ink);font-size:14px}
+.trist-agreed-details-head p{margin:4px 0 0;color:var(--chat-grey);font-size:11px;line-height:1.4}
+.trist-add-detail{flex:0 0 auto;min-height:36px;padding:0 11px;border:1px solid #b8d9c8;border-radius:11px;background:#eaf7f2;color:#0b6b57;font-size:11px;font-weight:850}
+.trist-agreed-detail-list{display:grid;gap:7px}
+.trist-agreed-detail{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:10px;border:1px solid #dce9e1;border-radius:11px;background:#fff}
+.trist-agreed-detail>div{display:grid;gap:3px;min-width:0}
+.trist-agreed-detail b{color:#18372b;font-size:12px;overflow-wrap:anywhere}
+.trist-agreed-detail span{color:#52665b;font-size:12px;line-height:1.45;overflow-wrap:anywhere;white-space:pre-wrap}
+.trist-agreed-detail>button{flex:0 0 28px;width:28px;height:28px;border:0;border-radius:50%;background:#f0f4f1;color:#52665b;font-size:18px}
+.trist-no-agreed-details{margin:0;color:#7a8980;font-size:11px}
+.trist-detail-editor{display:grid;gap:10px;padding:11px;border:1px solid #cfe2d6;border-radius:13px;background:#fff}
+.trist-detail-editor[hidden]{display:none!important}
+.trist-detail-editor-actions{display:grid;grid-template-columns:1fr 1.2fr;gap:8px}
+.trist-detail-editor-actions button{min-height:40px;border-radius:11px;font-weight:800}
+@media(max-width:440px){.trist-agreed-details-head{align-items:flex-start;flex-direction:column}.trist-add-detail{width:100%}}
+
+.trist-agreement-extra{display:grid;gap:7px;margin:0 17px 14px;padding:11px;border:1px solid #cfe2d6;border-radius:12px;background:#f7fbf8}
+.trist-agreement-extra h3{margin:0;color:#0b6b57;font-size:12px}
+.trist-agreement-extra>div{display:grid;gap:2px;padding-top:6px;border-top:1px solid #e3eee7}
+.trist-agreement-extra b{font-size:11px;color:#20382c}
+.trist-agreement-extra span{font-size:11px;line-height:1.45;color:#53665b;white-space:pre-wrap;overflow-wrap:anywhere}
