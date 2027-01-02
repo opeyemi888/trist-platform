@@ -28,7 +28,7 @@
     "privacy-safety":"",
     "support":""
   };
-  const notReadyActions=new Set(["hiring-preferences","terms","privacy-policy","delete-account","earnings","wallet","payment-history","saved-providers","public-profile","view-public-profile"]);
+  const notReadyActions=new Set(["hiring-preferences","terms","privacy-policy","delete-account","earnings"]);
   function navigate(mode,action,handlers={}){
     if(action==="sign-out"){handlers.onSignOut?.();return;}
     if(["notifications","privacy-safety","edit-public-name","availability"].includes(action)){handlers.onLocalAction?.(action);return;}
