@@ -72,6 +72,13 @@ function market(){const initialQuery=new URLSearchParams(location.search).get("q
     notify("Profile picture updated.","success");profile();
    }catch(e){try{await storage.deleteFile({bucketId:"trist-provider-proof",fileId:uploaded.$id});}catch(_){}throw e;}
   },
+  async onRemovePhoto(){
+   const fileId=prefs.trist_avatar_file_id;if(!fileId)return;
+   if((prefs.trist_enabled_modes||[]).includes("provider"))await TRISTMessaging.call(client,"update_profile",{displayName:prefs.trist_display_name||user.name,country:prefs.trist_country||"",city:prefs.trist_city||"",avatarFileId:""});
+   const latest=await account.getPrefs()||{};delete latest.trist_avatar_file_id;prefs=latest;await account.updatePrefs(prefs);
+   try{await new Appwrite.Storage(client).deleteFile({bucketId:"trist-provider-proof",fileId});}catch(e){console.warn("Removed customer avatar reference but storage cleanup needs review",e);}
+   notify("Profile picture removed.","success");profile();
+  },
   async onSavePublicName(name){
    await savePrefs({trist_display_name:name});
    if((prefs.trist_enabled_modes||[]).includes("provider"))await TRISTMessaging.call(client,"update_profile",{displayName:name,country:prefs.trist_country||"",city:prefs.trist_city||"",avatarFileId:prefs.trist_avatar_file_id||""});
