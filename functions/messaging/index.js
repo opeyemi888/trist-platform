@@ -936,9 +936,13 @@ export default async ({ req, res, log, error }) => {
       ] });
       const rows = result.rows || [];
       const ids = rows.map(x => x.$id);
+      // Reactions and pins are optional chat enhancements. Their tables must never
+      // prevent the core conversation from opening for a participant.
       const [reactionRows, pinRows] = await Promise.all([
-        ids.length ? db.listRows({ databaseId: DATABASE_ID, tableId: "message_reactions", queries: [Query.equal("message_id", ids), Query.limit(500)] }) : { rows: [] },
-        db.listRows({ databaseId: DATABASE_ID, tableId: "message_pins", queries: [Query.equal("conversation_id", conversation.$id), Query.limit(100)] })
+        ids.length
+          ? db.listRows({ databaseId: DATABASE_ID, tableId: "message_reactions", queries: [Query.equal("message_id", ids), Query.limit(500)] }).catch(() => ({ rows: [] }))
+          : Promise.resolve({ rows: [] }),
+        db.listRows({ databaseId: DATABASE_ID, tableId: "message_pins", queries: [Query.equal("conversation_id", conversation.$id), Query.limit(100)] }).catch(() => ({ rows: [] }))
       ]);
       const reactions = reactionRows.rows || [];
       const pinnedIds = new Set((pinRows.rows || []).map(x => x.message_id));
