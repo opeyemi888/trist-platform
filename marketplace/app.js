@@ -91,7 +91,7 @@ function market(){const initialQuery=new URLSearchParams(location.search).get("q
     trist_product_updates:values.updates==="on"
    }:{trist_profile_visibility:values.visibility,trist_safety_notices:values.safety==="on"};
    await savePrefs(patch);
-   if((prefs.trist_enabled_modes||[]).includes("provider"))await TRISTMessaging.call(client,"update_profile",{displayName:prefs.trist_display_name||user.name,country:prefs.trist_country||"",city:prefs.trist_city||"",profileVisibility:prefs.trist_profile_visibility||"public"});
+   if((prefs.trist_enabled_modes||[]).includes("provider"))await TRISTMessaging.call(client,"update_profile",{displayName:prefs.trist_display_name||user.name,country:prefs.trist_country||"",city:prefs.trist_city||"",profileVisibility:prefs.trist_profile_visibility==="limited"?"hidden":"public"});
    notify("Preferences saved.","success");profile();
   },
   async onSignOut(){try{await account.deleteSession("current");location.replace("../");}catch(e){notify("Could not sign out. Please try again.","error");}}
