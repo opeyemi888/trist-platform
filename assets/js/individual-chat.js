@@ -10,7 +10,9 @@ async function mount(root,client,user,id){
   const list=await window.TRISTMessaging.call(client,"list"),all=list.conversations||[];
   conversation=all.find(x=>x.$id===id);
   if(!conversation||!Array.isArray(conversation.participant_ids)||!conversation.participant_ids.includes(user.$id)){root.innerHTML='<section class="page-panel"><h2>Conversation unavailable</h2><p>This conversation could not be verified for your account.</p><a href="?view=chat">Back to Messages</a></section>';return;}
-  peerName=conversation.peer_name||conversation.name||conversation.other_participant_name||"TRIST member";
+  const rawPeerName=conversation.peer_name??conversation.name??conversation.other_participant_name??"TRIST member";
+  peerName=typeof rawPeerName==="string"?rawPeerName:rawPeerName&&typeof rawPeerName==="object"?(rawPeerName.display_name||rawPeerName.name||rawPeerName.full_name||"TRIST member"):String(rawPeerName||"TRIST member");
+  peerName=String(peerName||"TRIST member").trim()||"TRIST member";
   if(conversation.peer_avatar_file_id){try{peerAvatar=String(new Appwrite.Storage(client).getFileView({bucketId:"trist-provider-proof",fileId:conversation.peer_avatar_file_id}));}catch(_){}}
   const [msgData,proposalData,projectData]=await Promise.all([
    window.TRISTMessaging.call(client,"messages",{conversationId:id}),
