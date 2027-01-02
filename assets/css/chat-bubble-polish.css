@@ -1,0 +1,85 @@
+/* TRIST chat bubble sizing — WhatsApp-inspired layout, preserving TRIST colours. */
+.trist-message-row{
+  display:flex;
+  width:100%;
+  min-width:0;
+  align-items:flex-end;
+}
+.trist-message-row.mine{justify-content:flex-end}
+.trist-message-row.theirs{justify-content:flex-start}
+.trist-message-content{
+  display:flex;
+  flex:0 1 auto;
+  width:fit-content;
+  min-width:0;
+  max-width:calc(100% - 36px);
+}
+.trist-message-row.mine .trist-message-content{
+  width:fit-content;
+  max-width:min(88%, 680px);
+  align-items:flex-end;
+}
+.trist-message-row.theirs .trist-message-content{
+  width:fit-content;
+  max-width:calc(100% - 34px);
+  align-items:flex-start;
+}
+.trist-message-bubble{
+  display:block;
+  width:fit-content;
+  min-width:0;
+  max-width:100%;
+  padding:9px 12px 8px;
+  border-radius:17px 17px 17px 5px;
+  overflow-wrap:anywhere;
+  word-break:normal;
+  line-height:1.42;
+}
+.trist-message-row.mine .trist-message-bubble{
+  border-radius:17px 17px 5px 17px;
+}
+.trist-message-body{
+  display:inline;
+  margin:0;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  word-break:normal;
+}
+.trist-message-meta{
+  display:inline-flex;
+  width:max-content;
+  max-width:100%;
+  flex:0 0 auto;
+  align-items:center;
+  justify-content:flex-end;
+  gap:4px;
+  margin:0 0 0 8px;
+  vertical-align:baseline;
+  white-space:nowrap;
+  position:relative;
+  top:2px;
+  line-height:1;
+}
+.trist-message-receipt{flex:0 0 auto}
+.trist-message-quote{max-width:100%}
+.trist-voice-player{
+  width:min(100%, 290px);
+  max-width:100%;
+}
+.trist-transcript{max-width:100%}
+.trist-transcript p{overflow-wrap:anywhere}
+@media(max-width:699px){
+  .trist-chat-thread{padding-left:10px;padding-right:10px}
+  .trist-message-row{gap:5px;margin:7px 0}
+  .trist-message-avatar,.trist-message-spacer{width:28px;height:28px;flex-basis:28px}
+  .trist-message-row.mine .trist-message-content{max-width:88%}
+  .trist-message-row.theirs .trist-message-content{max-width:calc(100% - 33px)}
+  .trist-message-bubble{padding:9px 11px 8px;font-size:14.5px;line-height:1.42}
+  .trist-message-meta{font-size:10.5px;margin-left:7px;top:2px}
+  .trist-voice-player{width:min(100%,250px)}
+}
+@media(max-width:360px){
+  .trist-message-row.mine .trist-message-content{max-width:90%}
+  .trist-message-row.theirs .trist-message-content{max-width:calc(100% - 31px)}
+  .trist-message-bubble{padding:8px 10px 7px}
+}
