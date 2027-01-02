@@ -8,7 +8,7 @@
       username:firstValue(providerProfile.username,prefs.trist_username,prefs.username),city:firstValue(providerProfile.city,prefs.trist_city),
       country:firstValue(providerProfile.country,prefs.trist_country),avatarUrl,isVerified:verified(status),
       verificationLabel:verified(status)?"Verified":(["pending","in_review","submitted"].includes(String(status).toLowerCase())?"In review":status?"Action needed":""),
-      availabilityLabel:({available:"Available",busy:"Busy",offline:"Not available",away:"Away"})[String(providerProfile.availability||"").toLowerCase()]||"",isFounder:String(account.email||"").toLowerCase()==="opeyemirufai884@gmail.com",isYoungProvider:["13_15","16_17"].includes(prefs.trist_age_band)};
+      availabilityLabel:({available:"Available",busy:"Busy",offline:"Not available",away:"Away"})[String(providerProfile.availability||"").toLowerCase()]||"",profileVisibility:providerProfile.published===false?"limited":(prefs.trist_profile_visibility||"public"),isFounder:String(account.email||"").toLowerCase()==="opeyemirufai884@gmail.com",isYoungProvider:["13_15","16_17"].includes(prefs.trist_age_band)};
   }
   function dialog({title,message,confirmText="Save",danger=false,fields=[],previewUrl=""}){
     return new Promise(resolve=>{
@@ -36,7 +36,7 @@
             {name:"projects",label:"Project updates",type:"select",value:prefs.trist_notification_project_updates===false?"off":"on",options:[{value:"on",label:"On"},{value:"off",label:"Off"}]},
             {name:"updates",label:"Product updates",type:"select",value:prefs.trist_product_updates===true?"on":"off",options:[{value:"on",label:"On"},{value:"off",label:"Off"}]}
           ]:[
-            {name:"visibility",label:"Public profile visibility",type:"select",value:prefs.trist_profile_visibility||"public",options:[{value:"public",label:"Public"},{value:"limited",label:"Limited"}]},
+            {name:"visibility",label:"Public profile visibility",type:"select",value:data.profileVisibility,options:[{value:"public",label:"Public"},{value:"limited",label:"Hidden from discovery"}]},
             {name:"safety",label:"Safety and account notices",type:"select",value:prefs.trist_safety_notices===false?"off":"on",options:[{value:"on",label:"Enabled"},{value:"off",label:"Disabled"}]}
           ];
           const v=await dialog({title:notifications?"Notification preferences":"Privacy and safety",message:"Changes are saved to your existing TRIST account preferences.",fields,confirmText:"Save preferences"});if(v)await onSavePreferences?.(action,v);return;
