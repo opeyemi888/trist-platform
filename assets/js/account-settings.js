@@ -43,9 +43,9 @@
       ${section("Account",accountItems)}${section("Provider",providerItems)}${section("Customer",customerItems)}${section("Preferences",preferenceItems)}${section("Support",supportItems)}${section("",dangerItems)}
       <p class="trist-account-note">TRIST account settings</p></div></main>`;
     const photoInput=container.querySelector("[data-account-photo-input]");
-    container.querySelectorAll("[data-account-action]").forEach(button=>button.addEventListener("click",()=>{const action=button.dataset.accountAction;if(action==="change-photo"){photoInput?.click();return;}handlers.onAction?.(action);}));
-    photoInput?.addEventListener("change",()=>{const file=photoInput.files?.[0];if(file)handlers.onPhotoSelected?.(file);photoInput.value="";});
-    container.querySelectorAll("[data-account-mode]").forEach(button=>button.addEventListener("click",()=>handlers.onModeChange?.(button.dataset.accountMode)));
+    container.querySelectorAll("[data-account-action]").forEach(button=>button.addEventListener("click",()=>{const action=button.dataset.accountAction;if(action==="change-photo"){photoInput?.click();return;}Promise.resolve(handlers.onAction?.(action)).catch(error=>window.TRISTUI?.toast?.(error.message||"This setting could not be opened.","error"));}));
+    photoInput?.addEventListener("change",()=>{const file=photoInput.files?.[0];if(file)Promise.resolve(handlers.onPhotoSelected?.(file)).catch(error=>window.TRISTUI?.toast?.(error.message||"The profile photo could not be saved.","error"));photoInput.value="";});
+    container.querySelectorAll("[data-account-mode]").forEach(button=>button.addEventListener("click",()=>Promise.resolve(handlers.onModeChange?.(button.dataset.accountMode)).catch(error=>window.TRISTUI?.toast?.(error.message||"Could not switch account mode.","error"))));
   }
   window.TRISTAccountSettings={renderAccountPage};
 })();
