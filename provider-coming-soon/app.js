@@ -27,6 +27,14 @@ function accountView(){
     notify("Profile picture updated.","success");accountView();
    }catch(e){try{await storage.deleteFile({bucketId:"trist-provider-proof",fileId:uploaded.$id});}catch(_){}throw e;}
   },
+  async onRemovePhoto(){
+   const fileId=profile.avatar_file_id||prefs.trist_avatar_file_id;if(!fileId)return;
+   const out=await TRISTMessaging.call(client,"update_profile",{displayName:profile.display_name,country:profile.country,city:profile.city||"",headline:profile.headline||"",bio:profile.bio||"",skills:profile.skills||[],avatarFileId:""});
+   profile=out.profile||{...profile,avatar_file_id:null};
+   const latest=await account.getPrefs()||{};delete latest.trist_avatar_file_id;prefs=latest;await account.updatePrefs(prefs);
+   try{await new Appwrite.Storage(client).deleteFile({bucketId:"trist-provider-proof",fileId});}catch(e){console.warn("Removed provider avatar reference but storage cleanup needs review",e);}
+   notify("Profile picture removed.","success");accountView();
+  },
   async onSavePublicName(name){
    const out=await TRISTMessaging.call(client,"update_profile",{displayName:name,country:profile.country,city:profile.city||"",headline:profile.headline||"",bio:profile.bio||"",skills:profile.skills||[],avatarFileId:profile.avatar_file_id||""});
    profile=out.profile||{...profile,display_name:name};
