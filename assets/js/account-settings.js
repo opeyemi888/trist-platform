@@ -17,10 +17,14 @@
       {icon:"🧰",title:"Provider profile",subtitle:"Skills, bio and services",action:"provider-profile"},
       {icon:"🟢",title:"Availability",subtitle:"Your current work availability",action:"availability",value:data.availabilityLabel||""},
       {icon:"🛠️",title:"My services",subtitle:"Manage services you offer",action:"my-services"},
-      {icon:"💸",title:"Earnings and payout",subtitle:"Earnings and withdrawal account",action:"earnings"}
+      {icon:"📋",title:"Verification requirements",subtitle:"Submit or correct evidence",action:"requirements"},
+      {icon:"📝",title:"Provider registration",subtitle:"Manage provider registration details",action:"registration"},
+      {icon:"💸",title:"Earnings and payout",subtitle:"Earnings and withdrawal account",action:"earnings"},
+      ...(data.isYoungProvider?[{icon:"🛟",title:"Young Provider Safety Centre",subtitle:"Age-aware safety guidance",action:"safety-centre"}]:[]),
+      ...(data.isFounder?[{icon:"🛡️",title:"Founder verification management",subtitle:"Review verification submissions",action:"founder-verification"}]:[])
     ]:[];
     const customerItems=mode==="customer"?[
-      {icon:"🔖",title:"Saved providers",subtitle:"Providers and services you saved",action:"saved-providers"},
+      {icon:"🔖",title:"Saved services",subtitle:"Services you saved",action:"saved-providers"},
       {icon:"🎯",title:"Hiring preferences",subtitle:"Categories you hire for",action:"hiring-preferences"},
       {icon:"🧾",title:"Payment history",subtitle:"Payments and receipts",action:"payment-history"}
     ]:[];
