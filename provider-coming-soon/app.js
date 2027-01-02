@@ -52,7 +52,7 @@ function accountView(){
     trist_product_updates:values.updates==="on"
    }:{trist_profile_visibility:values.visibility,trist_safety_notices:values.safety==="on"};
    await savePrefs(patch);
-   if(kind==="privacy-safety")await TRISTMessaging.call(client,"update_profile",{displayName:profile.display_name,country:profile.country,city:profile.city||"",headline:profile.headline||"",bio:profile.bio||"",skills:profile.skills||[],avatarFileId:profile.avatar_file_id||"",profileVisibility:values.visibility});
+   if(kind==="privacy-safety")await TRISTMessaging.call(client,"update_profile",{displayName:profile.display_name,country:profile.country,city:profile.city||"",headline:profile.headline||"",bio:profile.bio||"",skills:profile.skills||[],avatarFileId:profile.avatar_file_id||"",profileVisibility:values.visibility==="limited"?"hidden":"public"});
    notify("Preferences saved.","success");accountView();
   },
   async onSignOut(){try{await account.deleteSession("current");location.replace("../");}catch(e){notify("Could not sign out. Please try again.","error");}}
