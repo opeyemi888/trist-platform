@@ -15,8 +15,8 @@
     "support":"?view=support"
   };
   const providerRoutes={
-    "personal-information":"?view=registration",
-    "email-phone":"?view=registration",
+    "personal-information":"",
+    "email-phone":"",
     "verification":"?view=verification",
     "wallet":"",
     "public-profile":"?view=profile",
