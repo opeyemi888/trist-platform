@@ -8,7 +8,10 @@
     const username=data.username?`@${String(data.username).replace(/^@/,"")}`:"Username not set",location=[data.city,data.country].filter(Boolean).join(", ");
     const accountItems=[
       {icon:"👤",title:"Personal information",subtitle:"Private account details",action:"personal-information"},
+      {icon:"📱",title:"Email and phone",subtitle:"Your private contact details",action:"email-phone"},
+      {icon:"🔐",title:"Security and sign-in",subtitle:"Password and account access",action:"security"},
       {icon:"✍️",title:"Public display name",subtitle:"Edit the name people see on TRIST",action:"edit-public-name"},
+      ...(data.avatarUrl?[{icon:"🗑️",title:"Remove profile picture",subtitle:"Remove your current public photo",action:"remove-photo"}]:[]),
       {icon:"🪪",title:"Identity verification",subtitle:"Verification status and documents",action:"verification",value:data.verificationLabel||""},
       {icon:"👛",title:"Wallet and payments",subtitle:"Wallet and payment records",action:"wallet"},
       {icon:"🌐",title:"Public profile",subtitle:"How people see your profile",action:"public-profile"}
