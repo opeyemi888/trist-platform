@@ -1,6 +1,7 @@
 (function(){
   const customerRoutes={
     "personal-information":"?view=account-section&section=personal-information",
+    "email-phone":"?view=account-section&section=email-phone",
     "verification":"?view=account-section&section=identity-verification",
     "wallet":"?view=wallet",
     "public-profile":"",
@@ -15,6 +16,7 @@
   };
   const providerRoutes={
     "personal-information":"?view=registration",
+    "email-phone":"?view=registration",
     "verification":"?view=verification",
     "wallet":"",
     "public-profile":"?view=profile",
