@@ -68,7 +68,7 @@ function market(){const initialQuery=new URLSearchParams(location.search).get("q
    const uploaded=await storage.createFile({bucketId:"trist-provider-proof",fileId:Appwrite.ID.unique(),file:Appwrite.InputFile.fromBlob(file,file.name),permissions:[Appwrite.Permission.read(Appwrite.Role.any()),Appwrite.Permission.update(Appwrite.Role.user(user.$id)),Appwrite.Permission.delete(Appwrite.Role.user(user.$id))]});
    try{
     await savePrefs({trist_avatar_file_id:uploaded.$id});
-    if((prefs.trist_enabled_modes||[]).includes("provider"))await TRISTMessaging.call(client,"update_profile",{displayName:prefs.trist_display_name||user.name,country:prefs.trist_country||"",city:prefs.trist_city||"",avatarFileId:uploaded.$id});
+    if((prefs.trist_enabled_modes||[]).includes("provider")){try{await TRISTMessaging.call(client,"update_profile",{displayName:prefs.trist_display_name||user.name,country:prefs.trist_country||"",city:prefs.trist_city||"",avatarFileId:uploaded.$id});}catch(syncError){console.warn("Provider avatar sync will need retry",syncError);}}
     notify("Profile picture updated.","success");profile();
    }catch(e){try{await storage.deleteFile({bucketId:"trist-provider-proof",fileId:uploaded.$id});}catch(_){}throw e;}
   },
