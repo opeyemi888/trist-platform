@@ -718,6 +718,7 @@ export default async ({ req, res, log, error }) => {
         paymentMode: ["full", "part"].includes(t.paymentMode) ? t.paymentMode : null,
         initialPaymentAmount: t.initialPaymentAmount === "" || t.initialPaymentAmount == null ? null : Number(t.initialPaymentAmount),
         paymentSchedule: String(t.paymentSchedule || "").trim().slice(0, 1500),
+        agreedDetails: Array.isArray(t.agreedDetails) ? t.agreedDetails.map(x => ({ title: String(x?.title || "").trim().slice(0, 120), agreement: String(x?.agreement || "").trim().slice(0, 2000) })).filter(x => x.title && x.agreement).slice(0, 30) : [],
         missingFields: [], noFixedRevisionRounds: true
       };
       if (!terms.title || !terms.scope || !Number.isFinite(terms.totalAmount) || terms.totalAmount <= 0 || !terms.currency || !terms.paymentMode || !Number.isFinite(terms.initialPaymentAmount) || terms.initialPaymentAmount <= 0 || terms.initialPaymentAmount > terms.totalAmount || (terms.paymentMode === "full" && terms.initialPaymentAmount !== terms.totalAmount) || (terms.paymentMode === "part" && (terms.initialPaymentAmount >= terms.totalAmount || !terms.paymentSchedule))) {
