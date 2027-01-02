@@ -447,3 +447,9 @@ body.trist-chat-mode main#trist-chat-root,
 .trist-detail-editor-actions{display:grid;grid-template-columns:1fr 1.2fr;gap:8px}
 .trist-detail-editor-actions button{min-height:40px;border-radius:11px;font-weight:800}
 @media(max-width:440px){.trist-agreed-details-head{align-items:flex-start;flex-direction:column}.trist-add-detail{width:100%}}
+
+.trist-agreement-extra{display:grid;gap:7px;margin:0 17px 14px;padding:11px;border:1px solid #cfe2d6;border-radius:12px;background:#f7fbf8}
+.trist-agreement-extra h3{margin:0;color:#0b6b57;font-size:12px}
+.trist-agreement-extra>div{display:grid;gap:2px;padding-top:6px;border-top:1px solid #e3eee7}
+.trist-agreement-extra b{font-size:11px;color:#20382c}
+.trist-agreement-extra span{font-size:11px;line-height:1.45;color:#53665b;white-space:pre-wrap;overflow-wrap:anywhere}
