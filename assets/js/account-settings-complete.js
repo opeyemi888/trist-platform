@@ -7,7 +7,7 @@
       username:firstValue(providerProfile.username,prefs.trist_username,prefs.username),city:firstValue(providerProfile.city,prefs.trist_city),
       country:firstValue(providerProfile.country,prefs.trist_country),avatarUrl,isVerified:verified(status),
       verificationLabel:verified(status)?"Verified":(["pending","in_review","submitted"].includes(String(status).toLowerCase())?"In review":status?"Action needed":""),
-      availabilityLabel:({available:"Available",busy:"Busy",offline:"Not available",away:"Away"})[String(providerProfile.availability||"").toLowerCase()]||""};
+      availabilityLabel:({available:"Available",busy:"Busy",offline:"Not available",away:"Away"})[String(providerProfile.availability||"").toLowerCase()]||"",isFounder:String(account.email||"").toLowerCase()==="opeyemirufai884@gmail.com",isYoungProvider:["13_15","16_17"].includes(prefs.trist_age_band)};
   }
   function dialog({title,message,confirmText="Save",danger=false,fields=[],previewUrl=""}){
     return new Promise(resolve=>{
